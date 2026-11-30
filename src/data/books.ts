@@ -553,7 +553,7 @@ export const BOOKS: Book[] = [
     title: "Eine Nacht voller Freude – Jesus wird geboren",
     series: "LambKing Bilderbücher · Band 1",
     category: 'geschichten',
-    age: "8–10 Jahre",
+    age: "",
     detail: "38 Seiten · farbiges Bilderbuch",
     cover: 'images/cover-nacht-voller-freude.jpg',
     coverFront: 'images/front/cover-nacht-voller-freude.webp',
