@@ -197,8 +197,8 @@ export const BOOKS: Book[] = [
     category: 'malbuecher',
     age: "5–8 Jahre",
     detail: "82 Seiten · Großformat",
-    cover: 'images/cover-buntstift-band02-v2.jpg',
-    coverFront: 'images/front/cover-buntstift-band02-v2.webp',
+    cover: 'images/cover-buntstift-band02-approved-de.jpg',
+    coverFront: 'images/front/cover-buntstift-band02-approved-de.webp',
     description: "Noah, die Arche und ein Regenbogen voller Hoffnung. In Band 2 der Reihe „Mit Buntstift durch die Bibel“ entdecken Kinder von 5 bis 8 Jahren die Geschichte von Noah. Sie begleiten ihn beim Bau der Arche, begrüßen die Tiere und erleben den Regen, das Leben an Bord und den Neubeginn. 40 abwechslungsreiche Ausmalbilder und kurze, lebendige Geschichten laden zum gemeinsamen Lesen und Malen ein.",
     highlights: ["82 Seiten mit großen und mittleren Ausmalflächen", "Viele verschiedene Tierpaare, Noah und seine Familie", "Nach 1. Mose 6–9, mit Bibelstellenangaben"],
     samples: [
@@ -210,7 +210,7 @@ export const BOOKS: Book[] = [
       'images/buntstift-band02-seite-69.jpg',
     ],
     amazon: "https://www.amazon.de/dp/B0HN1375XN",
-    editions: [{"language": "de", "amazon": "https://www.amazon.de/dp/B0HN1375XN", "cover": "images/cover-buntstift-band02-v2.jpg", "coverFront": "images/front/cover-buntstift-band02-v2.webp"}, {"language": "en", "amazon": "https://www.amazon.de/dp/B0HSJPC7P4", "cover": "images/cover-buntstift-band02-en-v2.jpg", "coverFront": "images/front/cover-buntstift-band02-en-v2.webp", "title": "Coloring Through the Bible: Noah, the Ark, and the Rainbow", "series": "Coloring Through the Bible · Volume 2", "age": "Ages 5–8", "detail": "82 pages · large format", "description": "Noah builds an ark, welcomes the animals, and trusts God through the flood. When his family steps onto dry land, a rainbow reminds them of God’s promise. Volume 2 of Coloring Through the Bible includes 40 short stories with Bible references and 40 matching coloring pages. For children ages 5–8.", "highlights": ["40 short stories with Bible references", "40 matching coloring pages", "Story on the left, coloring page on the right"], "samples": ["images/buntstift-band02-en-seite-3.jpg", "images/buntstift-band02-en-seite-13.jpg", "images/buntstift-band02-en-seite-27.jpg", "images/buntstift-band02-en-seite-41.jpg", "images/buntstift-band02-en-seite-55.jpg", "images/buntstift-band02-en-seite-69.jpg"]}],
+    editions: [{"language": "de", "amazon": "https://www.amazon.de/dp/B0HN1375XN", "cover": "images/cover-buntstift-band02-approved-de.jpg", "coverFront": "images/front/cover-buntstift-band02-approved-de.webp"}, {"language": "en", "amazon": "https://www.amazon.de/dp/B0HSJPC7P4", "cover": "images/cover-buntstift-band02-approved-en.jpg", "coverFront": "images/front/cover-buntstift-band02-approved-en.webp", "title": "Coloring Through the Bible: Noah, the Ark, and the Rainbow", "series": "Coloring Through the Bible · Volume 2", "age": "Ages 5–8", "detail": "82 pages · large format", "description": "Noah builds an ark, welcomes the animals, and trusts God through the flood. When his family steps onto dry land, a rainbow reminds them of God’s promise. Volume 2 of Coloring Through the Bible includes 40 short stories with Bible references and 40 matching coloring pages. For children ages 5–8.", "highlights": ["40 short stories with Bible references", "40 matching coloring pages", "Story on the left, coloring page on the right"], "samples": ["images/buntstift-band02-en-seite-3.jpg", "images/buntstift-band02-en-seite-13.jpg", "images/buntstift-band02-en-seite-27.jpg", "images/buntstift-band02-en-seite-41.jpg", "images/buntstift-band02-en-seite-55.jpg", "images/buntstift-band02-en-seite-69.jpg"]}],
     releaseDate: '2026-10-08',
   },
   {

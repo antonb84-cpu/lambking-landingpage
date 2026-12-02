@@ -701,7 +701,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "82 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band02-v2.jpg",
+      "cover": "images/cover-buntstift-band02-approved-de.jpg",
       "description": "Noah, die Arche und ein Regenbogen voller Hoffnung. In Band 2 der Reihe „Mit Buntstift durch die Bibel“ entdecken Kinder von 5 bis 8 Jahren die Geschichte von Noah. Sie begleiten ihn beim Bau der Arche, begrüßen die Tiere und erleben den Regen, das Leben an Bord und den Neubeginn. 40 abwechslungsreiche Ausmalbilder und kurze, lebendige Geschichten laden zum gemeinsamen Lesen und Malen ein.",
       "lifestyleImages": [],
       "highlights": [
@@ -724,14 +724,14 @@
         {
           "language": "de",
           "amazon": "https://www.amazon.de/dp/B0HN1375XN",
-          "cover": "images/cover-buntstift-band02-v2.jpg",
-          "coverFront": "images/front/cover-buntstift-band02-v2.webp"
+          "cover": "images/cover-buntstift-band02-approved-de.jpg",
+          "coverFront": "images/front/cover-buntstift-band02-approved-de.webp"
         },
         {
           "language": "en",
           "amazon": "https://www.amazon.de/dp/B0HSJPC7P4",
-          "cover": "images/cover-buntstift-band02-en-v2.jpg",
-          "coverFront": "images/front/cover-buntstift-band02-en-v2.webp",
+          "cover": "images/cover-buntstift-band02-approved-en.jpg",
+          "coverFront": "images/front/cover-buntstift-band02-approved-en.webp",
           "title": "Coloring Through the Bible: Noah, the Ark, and the Rainbow",
           "series": "Coloring Through the Bible · Volume 2",
           "age": "Ages 5–8",
@@ -752,7 +752,7 @@
           ]
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band02-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band02-approved-de.webp"
     },
     {
       "id": "buntstift-03",
