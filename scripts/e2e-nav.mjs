@@ -189,17 +189,15 @@ try {
     if (!ok) fehler++
   }
 
-  // Buchseite: Bildergalerie (Cover → Buchfoto → aufgeschlagenes Buch) und Mengenrabatt mit eigener,
+  // Buchseite: Bildergalerie (Cover → Buchfoto) und Mengenrabatt mit eigener,
   // zweisprachiger Information (vereinbarte Staffel, direkter E-Mail-Kontakt).
   {
-    await send('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/buch/die-schoepfung-gott-macht-die-welt/` })
+    await send('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/buch/der-mann-im-baum-zachaeus-begegnet-jesus/` })
     const galleryStart = await waitForPageState(`document.body.textContent.includes('Cover · 1/') && !!document.querySelector('button[aria-label="Nächstes Bild"]')`, 12000)
     await evalJs(`document.querySelector('button[aria-label="Nächstes Bild"]')?.click()`)
-    const lifestyleShown = await waitForPageState(`document.querySelector('main img[src*="schoepfung-de-hochformat.png"]') !== null`)
-    await evalJs(`document.querySelector('button[aria-label="Nächstes Bild"]')?.click()`)
-    const openBookShown = await waitForPageState(`document.querySelector('main img[src*="schoepfung-de-offen-rechts.png"]') !== null`)
-    const galleryOk = galleryStart && lifestyleShown && openBookShown
-    console.log(`${galleryOk ? '✓' : '✗'} Buchseite: Galerie Cover → Buchfoto → aufgeschlagenes Buch`)
+    const lifestyleShown = await waitForPageState(`document.querySelector('main img[src*="zachaeus-de.png"]') !== null`)
+    const galleryOk = galleryStart && lifestyleShown
+    console.log(`${galleryOk ? '✓' : '✗'} Buchseite: Galerie Cover → Buchfoto`)
     if (!galleryOk) fehler++
     // Klick auf das Buchbild führt zum Durchblättern; „Reinblättern“ steht nicht im Bestellkasten
     await evalJs(`scrollTo(0, 0)`)
@@ -296,7 +294,7 @@ try {
 
   // Großes Blätterbuch: Auf der Buchseite öffnet „Groß ansehen“ ein Fenster mit Teil-Vorschau, das Ende verweist auf Amazon
   {
-    await send('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/buch/die-schoepfung-gott-macht-die-welt/` })
+    await send('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/buch/gott-erschafft-die-welt/` })
     await waitForPageState(`!!document.querySelector('#blick-ins-buch')`, 8000)
     const before = await targetCount()
     await evalJs(`[...document.querySelectorAll('#blick-ins-buch button')].find(b => /Groß ansehen/.test(b.textContent))?.click()`)

@@ -20,6 +20,7 @@ import CreatorPartnerPage from '@/pages/CreatorPartnerPage'
 import { isCreatorPartnerPath } from '@/data/routes'
 import { useLang } from '@/data/lang'
 import { textsFor } from '@/data/texts'
+import { retiredBookRedirects } from '@/data/retiredBookRedirects.mjs'
 import { BOOKS, SITE } from '@/data/books'
 import { bookIdFromLocation, bookPath, isBookPath } from '@/data/bookLink'
 import CounterSelfTest from '@/components/CounterSelfTest'
@@ -36,7 +37,9 @@ export default function App() {
   }
 
   // Eigene Produktseite je Buch (buch/<name>/); der alte Link ?buch=<id> führt dorthin weiter
-  const linkedBook = BOOKS.find((book) => book.id === bookIdFromLocation())
+  const retiredId = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('buch')
+  const redirectId = retiredId && Object.hasOwn(retiredBookRedirects, retiredId) ? retiredBookRedirects[retiredId].target : null
+  const linkedBook = BOOKS.find((book) => book.id === (redirectId ?? bookIdFromLocation()))
   if (linkedBook && !isBookPath()) {
     window.location.replace(bookPath(linkedBook))
     return null

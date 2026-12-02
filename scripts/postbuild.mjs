@@ -8,6 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { retiredBookRedirects } from '../src/data/retiredBookRedirects.mjs'
 import { bookSlugs, splitTitle } from '../src/data/bookSlug.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -192,6 +193,17 @@ for (const b of visibleBooks) {
   const dir = join(DIST, 'buch', slugs[b.id])
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'index.html'), bookPageHtml(b), 'utf-8')
+}
+
+// GitHub Pages serves static HTML, so use a canonical/meta redirect with a no-JS link.
+for (const [id, { slug, target }] of Object.entries(retiredBookRedirects)) {
+  if (!data.books.some((book) => book.id === id && book.hidden)) continue
+  if (!slugs[target] || Object.values(slugs).includes(slug)) throw new Error(`Invalid book redirect: ${id}`)
+  const url = esc(`../${slugs[target]}/`)
+  const canonical = esc(`${BASE}/buch/${slugs[target]}/`)
+  const dir = join(DIST, 'buch', slug)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Buch weitergeleitet | LambKing Stories</title><link rel="canonical" href="${canonical}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${url}"></head><body><a href="${url}">Zur neuen Ausgabe / View the new edition</a></body></html>`, 'utf-8')
 }
 
 // ── robots.txt & sitemap.xml ──────────────────────────────────

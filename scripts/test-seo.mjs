@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { retiredBookRedirects } from '../src/data/retiredBookRedirects.mjs'
 import { bookSlugs } from '../src/data/bookSlug.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -37,13 +38,23 @@ test('Jedes sichtbare Buch hat einen eigenen, eindeutigen Pfad', () => {
   for (const value of values) assert(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) && value.length >= 3, `ungültiger Pfad „${value}"`)
 })
 
-test('Ausgeblendete Bücher haben keine Seite und stehen nicht in der Sitemap', () => {
+test('Ausgeblendete Bücher fehlen in der Sitemap; alte Links verweisen auf neue Ausgaben', () => {
   const folders = existsSync(join(DIST, 'buch')) ? readdirSync(join(DIST, 'buch')) : []
-  assert(folders.length === visible.length, `${folders.length} Seiten für ${visible.length} sichtbare Bücher`)
+  const retired = hidden.filter((book) => Object.hasOwn(retiredBookRedirects, book.id))
+  assert(folders.length === visible.length + retired.length, 'Unerwartete Anzahl an Buchseiten und Weiterleitungen')
   const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf-8')
   const hiddenSlugs = bookSlugs(hidden)
-  for (const slug of Object.values(hiddenSlugs)) {
-    assert(!existsSync(join(DIST, 'buch', slug)), `Seite für ausgeblendetes Buch „${slug}" vorhanden`)
+  for (const book of hidden) {
+    const redirect = Object.hasOwn(retiredBookRedirects, book.id) ? retiredBookRedirects[book.id] : null
+    const slug = redirect?.slug ?? hiddenSlugs[book.id]
+    const folder = join(DIST, 'buch', slug)
+    if (redirect) {
+      const page = readFileSync(join(folder, 'index.html'), 'utf-8')
+      assert(page.includes(`content="0; url=../${slugs[redirect.target]}/"`), `Falsches Weiterleitungsziel für ${slug}`)
+      assert(!page.includes('amazon.'), `Alter Amazon-Link auf ${slug}`)
+    } else {
+      assert(!existsSync(folder), `Seite für ausgeblendetes Buch „${slug}" vorhanden`)
+    }
     assert(!sitemap.includes(`/buch/${slug}/`), `ausgeblendetes Buch „${slug}" steht in der Sitemap`)
   }
 })
