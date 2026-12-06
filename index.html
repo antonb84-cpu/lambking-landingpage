@@ -97,7 +97,8 @@
       }
     </style>
   </head>
-  <body>
+  <!-- The site supplies its own translations. Keep browser translators from rewriting the React DOM. -->
+  <body class="notranslate" translate="no">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
