@@ -294,15 +294,15 @@ test('App-Datenschutz ist enthalten und unter der Store-URL erreichbar', () => {
   const legalGenerator = readFileSync(join(ROOT, 'scripts/gen-legal.mjs'), 'utf-8')
   const postbuild = readFileSync(join(ROOT, 'scripts/postbuild.mjs'), 'utf-8')
   const previewServer = readFileSync(join(ROOT, 'admin/admin_server.py'), 'utf-8')
-  assert(ds.includes('Nutzung der App „LambKing Stories“'), 'App-Abschnitt fehlt')
+  assert(ds.includes('Nutzung der App „Lamby Bible Adventures“'), 'App-Abschnitt fehlt')
   assert(ds.includes('Render Services') && ds.includes('MongoDB Atlas'), 'App-Hosting fehlt')
-  const appSection = ds.split('9. Nutzung der App „LambKing Stories“')[1]?.split('10. Ihre Rechte')[0] || ''
+  const appSection = ds.split('9. Nutzung der App „Lamby Bible Adventures“')[1]?.split('10. Ihre Rechte')[0] || ''
   assert(!appSection.includes('zufällige Kennung') && !appSection.includes('pro Kennung') && !appSection.includes('13 Monaten'), 'Die entfernte Gerätekennung wird noch im App-Abschnitt beschrieben')
   assert(appSection.includes('Anonyme Buchdetailseiten-Aufrufe') && appSection.includes('gemeinsame Tagessummen'), 'Anonyme tägliche Buchdetailseiten-Zählung fehlt')
   assert(appSection.includes('keine persönlichen Informationen oder Nutzerkennungen') && appSection.includes('keine Wiedererkennung'), 'Datensparsame App-Zählung ist nicht beschrieben')
   assert(appSection.includes('Freiwillige einmalige Apple-In-App-Trinkgelder') && appSection.includes('Zahlungsabwicklung erfolgt über Apple'), 'Einmalige freiwillige Apple-Trinkgelder fehlen im App-Datenschutz')
   assert(!appSection.includes('keine In-App-Käufe'), 'Veraltete Aussage über fehlende In-App-Käufe')
-  for (const part of ['Familien-Stimmen und Mikrofon', 'ausschließlich auf dem Gerät gespeichert, die App lädt sie nicht hoch', 'Eltern-Übersicht, Dankbuch und Sammlung', 'Abos und Käufe in der App', 'LambKing Plus', 'Apple (App Store) bzw. Google (Google Play)', 'an unseren Server werden keine Daten zu Käufen übermittelt', 'bis zu 14 Tage', '§ 25 Abs. 2 Nr. 2 TDDDG']) {
+  for (const part of ['Familien-Stimmen und Mikrofon', 'ausschließlich auf dem Gerät gespeichert, die App lädt sie nicht hoch', 'Eltern-Übersicht, Dankbuch und Sammlung', 'Abos und Käufe in der App', 'Lamby Plus', 'Apple (App Store) bzw. Google (Google Play)', 'an unseren Server werden keine Daten zu Käufen übermittelt', 'bis zu 14 Tage', '§ 25 Abs. 2 Nr. 2 TDDDG']) {
     assert(appSection.includes(part), `App-Datenschutz Käufe: „${part}" fehlt`)
   }
   assert(!appSection.includes('Abfrage für Erwachsene'), 'Die entfernte Elternabfrage wird noch beschrieben')
