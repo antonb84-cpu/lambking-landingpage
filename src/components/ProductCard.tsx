@@ -24,7 +24,7 @@ export default function ProductCard({ book }: { book: Book }) {
   const href = bookPath(book)
   const volume = volumeLabel(cardBook)
   const editions = editionsOf(book)
-  const hasAmazonLink = editions.some((edition) => edition.amazon.startsWith('https://'))
+  const hasAmazonLink = editions.some((edition) => edition.language === lang && edition.amazon.startsWith('https://'))
   const rating = book.amazonRating
   const hasRating = SITE.showRatings && !!rating && rating >= 1 && rating <= 5
   const locale = lang === 'de' ? 'de-DE' : 'en-US'
@@ -91,7 +91,7 @@ export default function ProductCard({ book }: { book: Book }) {
           ) : null}
         </div>
         <div className="mt-auto grid justify-items-center gap-2 pt-3">
-          {hasAmazonLink && !book.comingSoon ? <BuyButton book={cardBook} /> : null}
+          {hasAmazonLink && !book.comingSoon ? <BuyButton book={cardBook} preferredLanguage={lang} /> : null}
           <a href={href} className="inline-flex min-h-9 items-center text-sm font-bold text-primary underline-offset-4 hover:underline">
             {s.details}
           </a>
