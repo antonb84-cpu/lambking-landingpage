@@ -88,7 +88,7 @@
         "books": {
           "eyebrow": "Unsere Bücher",
           "title": "Entdecken, reinschauen, bestellen.",
-          "subtitle": "Liebevoll gestaltet und biblisch fundiert erzählt. Schau direkt ins Buch und bestelle dein Lieblingsbuch anschließend bei Amazon.",
+          "subtitle": "Liebevoll gestaltet und biblisch fundiert erzählt. Schau direkt ins Buch und finde bei jedem Titel die erhältlichen Ausgaben und die passenden Shop-Links.",
           "all": "Alle",
           "emptyComics": "Hier entstehen gerade biblische Comic-Abenteuer – schau bald wieder vorbei!",
           "emptyAll": "Hier entstehen gerade neue Bücher – schau bald wieder vorbei!",
@@ -211,7 +211,7 @@
           "items": [
             {
               "q": "Wie kann ich ein Buch bestellen?",
-              "a": "Wähle beim gewünschten Buch „Bei Amazon ansehen“. Kauf, Bezahlung, Versand und Rückgabe werden vollständig von Amazon abgewickelt."
+              "a": "Öffne das gewünschte Buch und wähle eine verfügbare Ausgabe. Der jeweilige Shop übernimmt Kauf, Bezahlung und bei Taschenbüchern den Versand."
             },
             {
               "q": "Für welches Alter sind die Bücher geeignet?",
@@ -348,7 +348,7 @@
         "books": {
           "eyebrow": "Our books",
           "title": "Discover, look inside, order.",
-          "subtitle": "Lovingly designed and faithfully told. Look inside each book and order your favorite from Amazon.",
+          "subtitle": "Thoughtfully illustrated and rooted in the Bible. Look inside a book, then choose from the available editions and retailer links.",
           "all": "All",
           "emptyComics": "Bible comic adventures are in the making – check back soon!",
           "emptyAll": "Our English editions are on their way – check back soon!",
@@ -471,7 +471,7 @@
           "items": [
             {
               "q": "How can I order a book?",
-              "a": "Select “View on Amazon” for the book you want. Purchase, payment, shipping, and returns are handled entirely by Amazon."
+              "a": "Open the book you want and choose an available edition. The retailer handles your purchase, payment, and shipping for paperbacks."
             },
             {
               "q": "What age are the books suitable for?",
@@ -667,7 +667,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "74 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band01-v2.jpg",
+      "cover": "images/cover-buntstift-band01-lambking-de.jpg",
       "description": "Lesen. Malen. Staunen. Am Anfang wird es hell. Blumen wachsen, Tiere bevölkern die Erde, und Adam und Eva entdecken den Garten Eden. Doch die listige Schlange bringt sie auf eine falsche Idee. Als sie den Garten verlassen müssen, bleibt die Hoffnung: Gott hat einen Plan, die Menschen zu retten. „Gott Erschafft die Welt“ verbindet eine kindgerechte Nacherzählung mit liebevoll gestalteten Ausmalbildern für Kinder von 5 bis 8 Jahren.",
       "lifestyleImages": [],
       "highlights": [
@@ -689,10 +689,28 @@
       "editions": [
         {
           "language": "de",
-          "amazon": "https://www.amazon.de/dp/B0HMX9J4Q9"
+          "amazon": "https://www.amazon.de/dp/B0HMX9J4Q9",
+          "cover": "images/cover-buntstift-band01-lambking-de.jpg",
+          "coverFront": "images/front/cover-buntstift-band01-lambking-de.webp"
+        },
+        {
+          "language": "en",
+          "amazon": "https://www.amazon.de/dp/B0HTYPQ16B",
+          "title": "Coloring Through the Bible: God Creates the World",
+          "series": "Coloring Through the Bible · Volume 1",
+          "age": "Ages 5–8",
+          "detail": "74 pages · large format",
+          "description": "From the first light to the garden of Eden, discover how God made the world and what happened when Adam and Eve left the garden. Read the story and color the matching pictures.",
+          "highlights": [
+            "74 pages to read and color",
+            "Story on the left, coloring page on the right",
+            "Genesis 1–3"
+          ],
+          "cover": "images/cover-buntstift-band01-lambking-en.jpg",
+          "coverFront": "images/front/cover-buntstift-band01-lambking-en.webp"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band01-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band01-lambking-de.webp"
     },
     {
       "id": "buntstift-02",
@@ -701,7 +719,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "82 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band02-approved-de.jpg",
+      "cover": "images/cover-buntstift-band02-lambking-de.jpg",
       "description": "Noah, die Arche und ein Regenbogen voller Hoffnung. In Band 2 der Reihe „Mit Buntstift durch die Bibel“ entdecken Kinder von 5 bis 8 Jahren die Geschichte von Noah. Sie begleiten ihn beim Bau der Arche, begrüßen die Tiere und erleben den Regen, das Leben an Bord und den Neubeginn. 40 abwechslungsreiche Ausmalbilder und kurze, lebendige Geschichten laden zum gemeinsamen Lesen und Malen ein.",
       "lifestyleImages": [],
       "highlights": [
@@ -724,14 +742,14 @@
         {
           "language": "de",
           "amazon": "https://www.amazon.de/dp/B0HN1375XN",
-          "cover": "images/cover-buntstift-band02-approved-de.jpg",
-          "coverFront": "images/front/cover-buntstift-band02-approved-de.webp"
+          "cover": "images/cover-buntstift-band02-lambking-de.jpg",
+          "coverFront": "images/front/cover-buntstift-band02-lambking-de.webp"
         },
         {
           "language": "en",
           "amazon": "https://www.amazon.de/dp/B0HSJPC7P4",
-          "cover": "images/cover-buntstift-band02-approved-en.jpg",
-          "coverFront": "images/front/cover-buntstift-band02-approved-en.webp",
+          "cover": "images/cover-buntstift-band02-lambking-en.jpg",
+          "coverFront": "images/front/cover-buntstift-band02-lambking-en.webp",
           "title": "Coloring Through the Bible: Noah, the Ark, and the Rainbow",
           "series": "Coloring Through the Bible · Volume 2",
           "age": "Ages 5–8",
@@ -752,7 +770,7 @@
           ]
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band02-approved-de.webp"
+      "coverFront": "images/front/cover-buntstift-band02-lambking-de.webp"
     },
     {
       "id": "buntstift-03",
@@ -761,7 +779,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "70 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band03-v2.jpg",
+      "cover": "images/cover-buntstift-band03-lambking-de.jpg",
       "description": "Abraham verlässt seine Heimat und macht sich auf den Weg, weil er Gott vertraut. Kinder begleiten ihn von der Stadt Ur nach Kanaan, entdecken sein Leben mit Zelten, Herden und Helfern und erleben, wie Gottes Versprechen wahr wird. Die Geburt Isaaks und der gemeinsame Weg auf den Berg erzählen von Liebe, Hoffnung und großem Vertrauen. Der Abschluss erinnert an Jesus, das Lamm Gottes. 34 abwechslungsreiche Ausmalbilder und verständliche Geschichten: Der Text steht links, das passende Bild rechts.",
       "lifestyleImages": [],
       "highlights": [
@@ -783,10 +801,28 @@
       "editions": [
         {
           "language": "de",
-          "amazon": "https://www.amazon.de/dp/B0HN9DPCCB"
+          "amazon": "https://www.amazon.de/dp/B0HN9DPCCB",
+          "cover": "images/cover-buntstift-band03-lambking-de.jpg",
+          "coverFront": "images/front/cover-buntstift-band03-lambking-de.webp"
+        },
+        {
+          "language": "en",
+          "amazon": "https://www.amazon.de/dp/B0HV5VBJBV",
+          "title": "Coloring Through the Bible: Abraham and God’s Promise",
+          "series": "Coloring Through the Bible · Volume 3",
+          "age": "Ages 5–8",
+          "detail": "70 pages · large format",
+          "description": "God calls Abraham to leave his home and promises him a family. Follow Abraham and Sarah as they travel to a new land and learn to trust God.",
+          "highlights": [
+            "70 pages to read and color",
+            "Story on the left, coloring page on the right",
+            "The story of Abraham in Genesis"
+          ],
+          "cover": "images/cover-buntstift-band03-lambking-en.jpg",
+          "coverFront": "images/front/cover-buntstift-band03-lambking-en.webp"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band03-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band03-lambking-de.webp"
     },
     {
       "id": "buntstift-04",
@@ -795,7 +831,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "86 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band04-v2.jpg",
+      "cover": "images/cover-buntstift-band04-lambking-de.jpg",
       "description": "Josefs Brüder sind neidisch auf ihn und verkaufen ihn nach Ägypten. Dort erlebt Josef schwere Zeiten, doch Gott begleitet ihn. Später hilft Josef vielen Menschen in einer Hungersnot. Als er seine Brüder wiedersieht, vergibt er ihnen und die Familie findet wieder zusammen.",
       "lifestyleImages": [],
       "highlights": [
@@ -817,10 +853,28 @@
       "editions": [
         {
           "language": "de",
-          "amazon": "https://www.amazon.de/dp/B0HPKBQ5GF"
+          "amazon": "https://www.amazon.de/dp/B0HPKBQ5GF",
+          "cover": "images/cover-buntstift-band04-lambking-de.jpg",
+          "coverFront": "images/front/cover-buntstift-band04-lambking-de.webp"
+        },
+        {
+          "language": "en",
+          "amazon": "https://www.amazon.de/dp/B0HV5XTTR9",
+          "title": "Coloring Through the Bible: Joseph: God Stays with You",
+          "series": "Coloring Through the Bible · Volume 4",
+          "age": "Ages 5–8",
+          "detail": "86 pages · large format",
+          "description": "Follow Joseph from his home to Egypt. See how God stays with him through hard times and helps him welcome his family again.",
+          "highlights": [
+            "86 pages to read and color",
+            "Story on the left, coloring page on the right",
+            "The story of Joseph in Genesis"
+          ],
+          "cover": "images/cover-buntstift-band04-lambking-en.jpg",
+          "coverFront": "images/front/cover-buntstift-band04-lambking-en.webp"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band04-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band04-lambking-de.webp"
     },
     {
       "id": "buntstift-05",
@@ -829,7 +883,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "70 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band05-v2.jpg",
+      "cover": "images/cover-buntstift-band05-lambking-de.jpg",
       "description": "Ein kleiner Korb auf dem Fluss, ein brennender Busch und ein Weg mitten durch das Meer: Begleite Mose und das Volk Israel von Ägypten bis zum Berg Sinai. Kindgerechte Nacherzählungen und 34 abwechslungsreiche Ausmalbilder: Die Geschichte steht links, das passende Bild rechts. So können Kinder zuhören, selbst lesen, entdecken und die Bilder mit ihren eigenen Farben gestalten.",
       "lifestyleImages": [],
       "highlights": [
@@ -854,7 +908,7 @@
           "amazon": "https://www.amazon.de/dp/B0HN92YP3K"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band05-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band05-lambking-de.webp"
     },
     {
       "id": "buntstift-06",
@@ -863,7 +917,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "70 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band06-v2.jpg",
+      "cover": "images/cover-buntstift-band06-lambking-de.jpg",
       "description": "David hütet Schafe und spielt auf seiner Leier. Als der Riese Goliath alle einschüchtert, vertraut der junge Hirte auf Gott. Am Königshof findet er in Jonatan einen Freund.",
       "lifestyleImages": [],
       "highlights": [
@@ -888,7 +942,7 @@
           "amazon": "https://www.amazon.de/dp/B0HQ5397V9"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band06-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band06-lambking-de.webp"
     },
     {
       "id": "buntstift-07",
@@ -897,7 +951,7 @@
       "category": "malbuecher",
       "age": "6–8 Jahre",
       "detail": "78 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band07-v2.jpg",
+      "cover": "images/cover-buntstift-band07-lambking-de.jpg",
       "description": "In Babylon halten Daniel und seine Freunde zusammen. Sie vertrauen Gott am Königshof, im Feuerofen und in der Löwengrube.",
       "lifestyleImages": [],
       "highlights": [
@@ -922,7 +976,7 @@
           "amazon": "https://www.amazon.de/dp/B0HQ59KCGR"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band07-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band07-lambking-de.webp"
     },
     {
       "id": "buntstift-08",
@@ -931,7 +985,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "72 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band08-v2.jpg",
+      "cover": "images/cover-buntstift-band08-lambking-de.jpg",
       "description": "Ein Engel besucht Maria und kündigt ihr die Geburt Jesu an. Maria und Josef reisen nach Bethlehem, wo Jesus zur Welt kommt. Hirten hören die frohe Botschaft, und Weise folgen dem Stern. Die Geschichte begleitet die Familie bis zu ihrer Rückkehr nach Nazareth.",
       "lifestyleImages": [],
       "highlights": [
@@ -956,7 +1010,7 @@
           "amazon": "https://www.amazon.de/dp/B0HPMG85DB"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band08-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band08-lambking-de.webp"
     },
     {
       "id": "buntstift-09",
@@ -965,7 +1019,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "90 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band09-v2.jpg",
+      "cover": "images/cover-buntstift-band09-lambking-de.jpg",
       "description": "Lesen. Malen. Staunen. Dieser Band begleitet Kinder auf Jesu Wegen: vom Jordan über den See Genezareth bis zu Begegnungen mit Zachäus, Bartimäus und Lazarus. 44 kurze Geschichten mit Bibelstellen und 44 passende Ausmalbilder laden zum gemeinsamen Entdecken ein. Erzählt werden Wunder, Begegnungen und Gleichnisse: Jesus stillt den Sturm, macht Kranke gesund, segnet Kinder und erzählt vom verlorenen Schaf und vom barmherzigen Samariter.",
       "lifestyleImages": [],
       "highlights": [
@@ -990,7 +1044,7 @@
           "amazon": "https://www.amazon.de/dp/B0HNMPLWNN"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band09-v2.webp"
+      "coverFront": "images/front/cover-buntstift-band09-lambking-de.webp"
     },
     {
       "id": "buntstift-10",
@@ -999,7 +1053,7 @@
       "category": "malbuecher",
       "age": "5–8 Jahre",
       "detail": "78 Seiten · Großformat",
-      "cover": "images/cover-buntstift-band10-v2.jpg",
+      "cover": "images/cover-buntstift-band10-lambking-de.jpg",
       "description": "Jesus zieht nach Jerusalem. Seine Freunde teilen das letzte Mahl mit ihm, erleben seinen Abschied und entdecken am Ostermorgen: Das Grab ist leer. Jesus lebt! Dieses Mal- und Geschichtenbuch erzählt die Ostergeschichte in kurzen, warmen Texten für Kinder von 5 bis 8 Jahren. Jede Geschichte steht einer passenden Ausmalseite gegenüber. 38 unterschiedliche Motive laden zum genauen Hinsehen, gemeinsamen Lesen und kreativen Gestalten ein. Die traurigen Ereignisse werden behutsam und ohne drastische Bilder dargestellt. Viel Raum erhalten die Auferstehungsbotschaft, Maria Magdalenas Begegnung mit Jesus, der Weg nach Emmaus und das frohe Wiedersehen mit seinen Freunden. Zu jeder Geschichte gehört eine Bibelstellenangabe.",
       "lifestyleImages": [],
       "highlights": [
@@ -1023,7 +1077,7 @@
           "amazon": "https://www.amazon.de/dp/B0HS2SF6Y1"
         }
       ],
-      "coverFront": "images/front/cover-buntstift-band10-v2.webp",
+      "coverFront": "images/front/cover-buntstift-band10-lambking-de.webp",
       "releaseDate": "2026-11-17"
     },
     {
@@ -1512,6 +1566,64 @@
       "comingSoon": true
     },
     {
+      "id": "simons-boot",
+      "lang": "de",
+      "title": "Der Gast in Simons Boot – Petrus begegnet Jesus!",
+      "series": "LambKing Bilderbücher · Band 2",
+      "category": "geschichten",
+      "age": "",
+      "detail": "Farbiges Bilderbuch · E-Book",
+      "description": "Simon und die anderen Fischer haben die ganze Nacht gearbeitet. Ihre Netze sind leer. Da steigt Jesus zu Simon ins Boot und bittet ihn, noch einmal hinauszufahren. Was Simon an diesem Morgen erlebt, verändert sein Leben.",
+      "highlights": [
+        "Nach Lukas 5,1–11",
+        "Farbig illustriert",
+        "Auf Deutsch und Englisch als E-Book"
+      ],
+      "samples": [
+        "images/simons-boot-de-vorschau-03.jpg",
+        "images/simons-boot-de-vorschau-04.jpg",
+        "images/simons-boot-de-vorschau-05.jpg"
+      ],
+      "amazon": "",
+      "releaseDate": "2026-12-05",
+      "cover": "images/cover-simons-boot-de.jpg",
+      "coverFront": "images/front/cover-simons-boot-de.webp",
+      "editions": [
+        {
+          "language": "de",
+          "amazon": "",
+          "cover": "images/cover-simons-boot-de.jpg",
+          "coverFront": "images/front/cover-simons-boot-de.webp",
+          "samples": [
+            "images/simons-boot-de-vorschau-03.jpg",
+            "images/simons-boot-de-vorschau-04.jpg",
+            "images/simons-boot-de-vorschau-05.jpg"
+          ]
+        },
+        {
+          "language": "en",
+          "amazon": "",
+          "title": "The Guest in Simon’s Boat: Peter Meets Jesus!",
+          "series": "LambKing Picture Books · Volume 2",
+          "detail": "Illustrated e-book",
+          "description": "Simon and the other fishermen have worked all night, but their nets are empty. Then Jesus steps into Simon’s boat and asks him to go out again. What Simon sees that morning changes his life.",
+          "highlights": [
+            "Based on Luke 5:1–11",
+            "Full-color illustrations",
+            "Available in English and German"
+          ],
+          "cover": "images/cover-simons-boot-en.jpg",
+          "coverFront": "images/front/cover-simons-boot-en.webp",
+          "samples": [
+            "images/simons-boot-en-vorschau-03.jpg",
+            "images/simons-boot-en-vorschau-04.jpg",
+            "images/simons-boot-en-vorschau-05.jpg"
+          ]
+        }
+      ],
+      "lifestyleImages": []
+    },
+    {
       "id": "nacht-voller-freude",
       "title": "Eine Nacht voller Freude – Jesus wird geboren",
       "series": "LambKing Bilderbücher · Band 1",
@@ -1539,7 +1651,29 @@
       "editions": [
         {
           "language": "de",
-          "amazon": "https://www.amazon.de/dp/B0HT4VWJ2V"
+          "amazon": "https://www.amazon.de/dp/B0HT4VWJ2V",
+          "cover": "images/cover-nacht-voller-freude.jpg",
+          "coverFront": "images/front/cover-nacht-voller-freude.webp"
+        },
+        {
+          "language": "en",
+          "amazon": "",
+          "title": "A Night Full of Joy: Jesus Is Born!",
+          "series": "LambKing Picture Books · Volume 1",
+          "detail": "Illustrated e-book",
+          "description": "Mary receives news that changes everything. She and Joseph travel to Bethlehem, and shepherds in the fields are startled by an angel. Come and discover the night Jesus was born.",
+          "highlights": [
+            "The Christmas story from Luke",
+            "Full-color illustrations",
+            "Read aloud or explore on your own"
+          ],
+          "cover": "images/cover-a-night-full-of-joy-en.jpg",
+          "coverFront": "images/front/cover-a-night-full-of-joy-en.webp",
+          "samples": [
+            "images/a-night-full-of-joy-en-vorschau-03.jpg",
+            "images/a-night-full-of-joy-en-vorschau-04.jpg",
+            "images/a-night-full-of-joy-en-vorschau-05.jpg"
+          ]
         }
       ],
       "coverFront": "images/front/cover-nacht-voller-freude.webp",

@@ -10,6 +10,7 @@ import { BookMediaGallery, BulkDiscountDialog, LanguageEditions, Lightbox } from
 import { BOOKS, type Book } from '@/data/books'
 import { booksCopyForEdition, catLabelOf, highlightIcon, isColoringBook, localizedBook, typeLabelOf } from '@/data/bookView'
 import { editionsOf } from '@/data/editions'
+import ebookLinks from '@/data/ebookLinks.json'
 import { hasFlipbook } from '@/data/flipbooks'
 import { useLang } from '@/data/lang'
 import { openFlipBookById } from '@/data/openBook'
@@ -46,6 +47,13 @@ export default function ProductPage({ book }: { book: Book }) {
   const copy = booksCopyForEdition(lang, editionLanguage)
   const { main, sub } = splitTitle(shown)
   const canBuy = !book.comingSoon && !!edition?.amazon.startsWith('https://')
+  const ebooks = !book.comingSoon && editionLanguage
+    ? (ebookLinks as Record<string, Record<string, { store: string; url: string }[]>>)[book.id]?.[editionLanguage] ?? []
+    : []
+  const ebookEnglish = editionLanguage === 'en'
+  const ebookLabel = (store: string) => store === 'kindle'
+    ? (ebookEnglish ? 'Kindle e-book on Amazon' : 'Kindle-E-Book bei Amazon')
+    : (ebookEnglish ? 'On Google Play Books' : 'Bei Google Play Bücher')
   const canFlip = hasFlipbook(book.id)
   const scrollToFlip = () => document.getElementById('blick-ins-buch')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const typeLabel = editionLanguage === 'es' && isColoringBook(book)
@@ -132,9 +140,25 @@ export default function ProductPage({ book }: { book: Book }) {
                     {s.soldVia}
                   </p>
                 </>
-              ) : (
+              ) : ebooks.length === 0 ? (
                 <p className="text-sm font-semibold text-foreground">{copy.amazonPending}</p>
-              )}
+              ) : null}
+              {ebooks.length > 0 ? (
+                <div className={canBuy ? 'mt-4 border-t border-border pt-4' : ''}>
+                  <p className="text-sm font-semibold text-muted-foreground">
+                    {ebookEnglish ? 'Available as an e-book' : 'Als E-Book erhältlich'}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {ebooks.map(({ store, url }) => (
+                      <a key={store} href={url} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary px-4 py-2 text-sm font-bold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40">
+                        <BookOpen className="h-4 w-4" aria-hidden />
+                        {ebookLabel(store)}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             <h2 className="mt-9 font-display text-xl font-semibold">{s.description}</h2>

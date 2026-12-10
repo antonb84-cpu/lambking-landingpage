@@ -14,6 +14,7 @@ import { bookSlugs, splitTitle } from '../src/data/bookSlug.mjs'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(ROOT, 'dist')
 const data = JSON.parse(readFileSync(join(ROOT, 'src/data/books.json'), 'utf-8'))
+const ebookLinks = JSON.parse(readFileSync(join(ROOT, 'src/data/ebookLinks.json'), 'utf-8'))
 const site = data.site
 const BASE = (site.publicUrl || '').replace(/\/$/, '')
 const creatorPartnerEnabled = site.creatorPartnerEnabled !== false
@@ -27,7 +28,9 @@ const coverImage = (b) => BASE + '/' + (b.coverFront || b.cover)
 // Vorschaubild beim Teilen: JPG-Fassung der Vorderseite (WhatsApp/Facebook zeigen WebP nicht zuverlässig)
 const shareImage = (b) => {
   const jpg = (b.coverFront || '').replace(/\.webp$/, '.jpg')
-  return jpg && existsSync(join(ROOT, 'public', jpg)) ? `${BASE}/${jpg}` : coverImage(b)
+  if (jpg && existsSync(join(ROOT, 'public', jpg))) return `${BASE}/${jpg}`
+  if (!b.coverSpread && /\.(?:jpg|jpeg|png)$/i.test(b.cover ?? '') && existsSync(join(ROOT, 'public', b.cover))) return `${BASE}/${b.cover}`
+  return coverImage(b)
 }
 
 function bookJsonLd(b) {
@@ -39,7 +42,7 @@ function bookJsonLd(b) {
     publisher: { '@type': 'Organization', name: site.brand },
     inLanguage: b.lang === 'en' ? 'en' : 'de',
     image: coverImage(b),
-    url: b.amazon,
+    ...(b.amazon ? { url: b.amazon } : {}),
     ...(b.description ? { description: plain(b.description) } : {}),
     ...(rated ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: b.amazonRating, ratingCount: b.amazonRatingCount, bestRating: 5, worstRating: 1 } } : {}),
   }
@@ -129,6 +132,18 @@ function bookPageHtml(b) {
   const description = shorten(plain(b.description) || plain(fallback), 160)
   const image = shareImage(b)
   const editions = (b.editions ?? []).filter((e) => typeof e.amazon === 'string' && e.amazon.startsWith('https://'))
+  const digital = Object.entries(ebookLinks[b.id] ?? {}).flatMap(([language, links]) =>
+    links.map((link) => ({ ...link, language })))
+  const workExamples = [
+    ...editions.map((e) => ({
+      '@type': 'Book',
+      bookFormat: e.detail === 'Kindle eBook' || b.detail === 'Kindle eBook'
+        ? 'https://schema.org/EBook' : 'https://schema.org/Paperback',
+      inLanguage: e.language,
+      url: e.amazon,
+    })),
+    ...digital.map((e) => ({ '@type': 'Book', bookFormat: 'https://schema.org/EBook', inLanguage: e.language, url: e.url })),
+  ]
   const homeUrl = `${BASE}/`
   const jsonLdPage = {
     '@context': 'https://schema.org',
@@ -137,9 +152,7 @@ function bookPageHtml(b) {
         ...bookJsonLd(b),
         '@id': `${url}#buch`,
         url,
-        ...(editions.length
-          ? { workExample: editions.map((e) => ({ '@type': 'Book', bookFormat: 'https://schema.org/Paperback', inLanguage: e.language, url: e.amazon })) }
-          : {}),
+        ...(workExamples.length ? { workExample: workExamples } : {}),
       },
       {
         '@type': 'BreadcrumbList',
@@ -162,6 +175,7 @@ function bookPageHtml(b) {
       ${highlights.length ? `<ul style="text-align:left;display:inline-block">${highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${rated ? `<p>${esc(String(b.amazonRating).replace('.', en ? '.' : ','))} / 5 · ${b.amazonRatingCount} ${en ? (b.amazonRatingCount === 1 ? 'review on Amazon' : 'reviews on Amazon') : (b.amazonRatingCount === 1 ? 'Bewertung bei Amazon' : 'Bewertungen bei Amazon')}</p>` : ''}
       ${editions.length ? `<p>${en ? 'Buy on Amazon' : 'Bei Amazon kaufen'}: ${editions.map((e) => `<a href="${esc(e.amazon)}" rel="noopener noreferrer">${esc(LANGUAGE_NAMES[e.language] || e.language.toUpperCase())}</a>`).join(' · ')}</p>` : ''}
+      ${digital.length ? `<p>E-Book: ${digital.map((e) => `<a href="${esc(e.url)}" rel="noopener noreferrer">${e.store === 'kindle' ? 'Kindle' : 'Google Play Books'} (${esc(LANGUAGE_NAMES[e.language] || e.language.toUpperCase())})</a>`).join(' · ')}</p>` : ''}
       <p><a href="./#buecher">${en ? 'All books by' : 'Alle Bücher von'} ${esc(site.brand)}</a></p>
     </main></div>`
 

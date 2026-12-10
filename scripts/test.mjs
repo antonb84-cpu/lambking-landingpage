@@ -191,6 +191,22 @@ test('Band 10 zeigt die neuen 80-Seiten-Ausgaben in Deutsch, Englisch und Spanis
   }
 })
 
+const ebookCatalog = JSON.parse(readFileSync(join(SRC, 'data/ebookLinks.json'), 'utf-8'))
+test('Digitale Ausgaben nutzen eigene Händlerlinks ohne Druckbestellung', () => {
+  const product = readFileSync(join(SRC, 'sections/ProductPage.tsx'), 'utf-8')
+  for (const [id, languages] of Object.entries(ebookCatalog)) {
+    const b = booksJson.books.find((entry) => entry.id === id)
+    assert(b && !b.hidden, `${id}: digitales Buch fehlt im sichtbaren Sortiment`)
+    for (const [language, links] of Object.entries(languages)) {
+      const edition = b.editions.find((e) => e.language === language)
+      assert(edition && links.length, `${id}/${language}: digitale Sprach-Ausgabe fehlt`)
+      assert(links.every(({store,url}) => store === 'kindle' ? /^https:\/\/www\.amazon\.de\/dp\/[A-Z0-9]+$/.test(url) : store === 'google' && /^https:\/\/play\.google\.com\/store\/books\/details\?id=/.test(url)), `${id}/${language}: Händlerlink ungültig`)
+      assert(!links.some((item) => item.url === edition.amazon), `${id}/${language}: E-Book wird als Druckausgabe verwendet`)
+    }
+  }
+  assert(product.includes('ebooks.map') && product.includes('edition?.amazon.startsWith'), 'Digitale Links und Druckbestellung werden nicht getrennt')
+})
+
 test('Buchgalerie und kurze Inhaltsangaben sind pro Buch gepflegt', () => {
   const booksView = readFileSync(join(SRC, 'sections/Books.tsx'), 'utf-8')
   assert(booksView.includes('BookMediaGallery') && booksView.includes('onTouchEnd'), 'Wischbare Buchgalerie fehlt')
@@ -203,7 +219,8 @@ test('Buchgalerie und kurze Inhaltsangaben sind pro Buch gepflegt', () => {
     assert(!/70 Seiten|70 pages|70 páginas|DIN A4|21,6 × 27,9/.test(book.description), `${book.id}: allgemeine Buchfakten stehen in der Geschichte`)
     // Die Bände der Reihe „Mit Buntstift durch die Bibel“ haben noch kein Buchfoto (folgt mit den Probeexemplaren); Cover und Vorschauseiten genügen bis dahin
     // „Eine Nacht voller Freude“ (27.11.2026): ebenso, bis es ein Foto vom gedruckten Buch gibt
-    if (book.id !== 'bibelgeschichten-zum-ausmalen-2' && book.id !== 'nacht-voller-freude' && !book.id.startsWith('buntstift-') && !book.comingSoon) assert(book.lifestyleImages?.length, `${book.id}: Buchfoto fehlt`)
+    const digitalOnly = !book.amazon && !!ebookCatalog[book.id]
+    if (book.id !== 'bibelgeschichten-zum-ausmalen-2' && book.id !== 'nacht-voller-freude' && !book.id.startsWith('buntstift-') && !book.comingSoon && !digitalOnly) assert(book.lifestyleImages?.length, `${book.id}: Buchfoto fehlt`)
     for (const image of book.lifestyleImages) {
       const path = join(ROOT, 'public', image)
       assert(existsSync(path), `${book.id}: Buchfoto fehlt (${image})`)
@@ -221,7 +238,7 @@ test('David und Weihnachten verwenden sprachrichtige Cover und PDF-Vorschauseite
   const booksView = readFileSync(join(SRC, 'sections/Books.tsx'), 'utf-8')
   const admin = readFileSync(join(ROOT, 'admin/index.html'), 'utf-8')
   const server = readFileSync(join(ROOT, 'admin/admin_server.py'), 'utf-8')
-  assert(readFileSync(join(SRC, 'data/bookView.ts'), 'utf-8').includes('samples: edition.samples?.length ? edition.samples : book.samples'), 'Sprachspezifische Vorschauseiten werden nicht verwendet')
+  assert(readFileSync(join(SRC, 'data/bookView.ts'), 'utf-8').includes('samples: edition.samples?.length ? edition.samples : edition.language === book.lang ? book.samples : []'), 'Sprachspezifische Vorschauseiten werden nicht verwendet')
   assert(booksView.includes('sources={displayBook?.samples ?? []}'), 'Vergrößerte Vorschau verwendet nicht die Sprach-Ausgabe')
   assert(readFileSync(join(SRC, 'data/languageMeta.ts'), 'utf-8').includes("flag-icons/flags/4x3/ro.svg"), 'Rumänische Flagge fehlt')
   assert(admin.includes('Vorschauseiten dieser Sprache') && admin.includes("['ro','🇷🇴 Rumänisch']"), 'Sprach-Vorschauseiten oder Rumänisch fehlen im Backend')

@@ -1,0 +1,28 @@
+{
+  "simons-boot": {
+    "de": [
+      {
+        "store": "kindle",
+        "url": "https://www.amazon.de/dp/B0HTKMWL2Y"
+      },
+      {
+        "store": "google",
+        "url": "https://play.google.com/store/books/details?id=iVA5EgAAQBAJ&hl=de&gl=DE"
+      }
+    ],
+    "en": [
+      {
+        "store": "google",
+        "url": "https://play.google.com/store/books/details?id=q1A5EgAAQBAJ&hl=en&gl=US"
+      }
+    ]
+  },
+  "nacht-voller-freude": {
+    "en": [
+      {
+        "store": "google",
+        "url": "https://play.google.com/store/books/details?id=2VA5EgAAQBAJ&hl=en&gl=US"
+      }
+    ]
+  }
+}

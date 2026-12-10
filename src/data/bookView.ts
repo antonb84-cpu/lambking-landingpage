@@ -63,7 +63,7 @@ export const localizedBook = (book: Book, language: string): Book => {
     detail: edition.detail || book.detail,
     description: edition.description || book.description,
     highlights: edition.highlights?.length ? edition.highlights : book.highlights,
-    samples: edition.samples?.length ? edition.samples : book.samples,
+    samples: edition.samples?.length ? edition.samples : edition.language === book.lang ? book.samples : [],
     amazon: edition.amazon,
     cover: coverFor(book, edition).src,
     coverFront: undefined,
