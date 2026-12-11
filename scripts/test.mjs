@@ -220,7 +220,8 @@ test('Buchgalerie und kurze Inhaltsangaben sind pro Buch gepflegt', () => {
     // Die Bände der Reihe „Mit Buntstift durch die Bibel“ haben noch kein Buchfoto (folgt mit den Probeexemplaren); Cover und Vorschauseiten genügen bis dahin
     // „Eine Nacht voller Freude“ (27.11.2026): ebenso, bis es ein Foto vom gedruckten Buch gibt
     const digitalOnly = !book.amazon && !!ebookCatalog[book.id]
-    if (book.id !== 'bibelgeschichten-zum-ausmalen-2' && book.id !== 'nacht-voller-freude' && !book.id.startsWith('buntstift-') && !book.comingSoon && !digitalOnly) assert(book.lifestyleImages?.length, `${book.id}: Buchfoto fehlt`)
+    const englishSeasonalWithoutPhoto = ['christmas-story-coloring-en', 'easter-jesus-is-alive-coloring-en'].includes(book.id)
+    if (book.id !== 'bibelgeschichten-zum-ausmalen-2' && book.id !== 'nacht-voller-freude' && !book.id.startsWith('buntstift-') && !book.comingSoon && !digitalOnly && !englishSeasonalWithoutPhoto) assert(book.lifestyleImages?.length, `${book.id}: Buchfoto fehlt`)
     for (const image of book.lifestyleImages) {
       const path = join(ROOT, 'public', image)
       assert(existsSync(path), `${book.id}: Buchfoto fehlt (${image})`)
@@ -496,6 +497,11 @@ test('Alle Malbücher zeigen einheitlich Umfang (mindestens 70 Seiten), Format u
       }
       const pagesOf = { 'buntstift-01': '74', 'buntstift-02': '82', 'buntstift-03': '70', 'buntstift-04': '86', 'buntstift-05': '70', 'buntstift-06': '70', 'buntstift-07': '78', 'buntstift-08': '72', 'buntstift-09': '90', 'buntstift-10': '78' }
       assert(book.detail.includes(`${pagesOf[book.id]} Seiten`), `${book.title}: Seitenzahl passt nicht zur Ausgabe`)
+      continue
+    }
+    if (['christmas-story-coloring-en', 'easter-jesus-is-alive-coloring-en'].includes(book.id)) {
+      const expectedPages = book.id === 'christmas-story-coloring-en' ? '70 pages' : '80 pages'
+      assert(book.lang === 'en' && !book.age && book.detail.includes(expectedPages), `${book.id}: englische Ausgabe stimmt nicht`)
       continue
     }
     const coverAge = ['bibelgeschichten-zum-ausmalen-4', 'bibelgeschichten-zum-ausmalen-5'].includes(book.id) ? 'Ab 5 Jahren' : 'Ab 6 Jahren'

@@ -108,6 +108,10 @@ export default function Shop() {
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">{t.books.eyebrow}</p>
           <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t.books.title}</h2>
           <p className="mt-2 text-muted-foreground"><RichText text={t.books.subtitle} /></p>
+          <nav aria-label={s.editionLabel} className="mt-4 flex flex-wrap items-center gap-2">
+            <a lang="de" href="?lang=de#buecher" aria-current={lang === 'de' ? 'true' : undefined} className={chipClass(lang === 'de')}>Deutsche Bücher</a>
+            <a lang="en" href="?lang=en#buecher" aria-current={lang === 'en' ? 'true' : undefined} className={chipClass(lang === 'en')}>English books</a>
+          </nav>
         </Reveal>
 
         <div className="mt-6 rounded-2xl border border-[#e1d5b8] bg-[#fffdf8] p-3 shadow-[0_18px_30px_-26px_rgba(21,49,103,0.55)] sm:p-4">

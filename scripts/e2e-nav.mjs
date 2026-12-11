@@ -339,6 +339,19 @@ try {
     if (!ok) fehler++
   }
 
+  // Direkt im Katalog auf Englisch umschalten; nur die veröffentlichten Ausgaben verlinken.
+  {
+    await send('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/?lang=de#buecher` })
+    const switchReady = await waitForPageState(`!!document.querySelector('#buecher nav a[lang="en"]')`, 10000)
+    if (switchReady) await evalJs(`document.querySelector('#buecher nav a[lang="en"]').click()`)
+    const liveAsins = ['B0HTYPQ16B', 'B0HSJPC7P4', 'B0HV5VBJBV', 'B0HV5XTTR9', 'B0HK8R5V3S', 'B0HL83X2Q8']
+    const ok = switchReady && await waitForPageState(`document.documentElement.lang === 'en' &&
+      ${JSON.stringify(liveAsins)}.every(asin => !!document.querySelector('#buecher article a[href*="' + asin + '"]')) &&
+      !['B0HJW5H7DN', 'B0HKJB9X6R', 'B0HK6WFQFR', 'B0HL878MGJ'].some(asin => !!document.querySelector('#buecher article a[href*="' + asin + '"]'))`, 12000)
+    console.log(`${ok ? '✓' : '✗'} Buchkatalog: sechs veröffentlichte englische Malbücher über den Sprachlink erreichbar`)
+    if (!ok) fehler++
+  }
+
   // Rechts-Fenster: Impressum & Datenschutz öffnen ein Fenster (kein neuer Tab)
   await evalJs(`document.querySelector('button[aria-label="Deutsch"]')?.click()`)
   await new Promise((r) => setTimeout(r, 1000))
