@@ -488,16 +488,11 @@ test('Alle Malbücher zeigen einheitlich Umfang (mindestens 70 Seiten), Format u
   const coloringBooks = booksJson.books.filter((book) => book.category === 'malbuecher')
   assert(coloringBooks.length > 0, 'Keine Malbücher zum Prüfen gefunden')
   for (const book of coloringBooks) {
-    // Reihe „Mit Buntstift durch die Bibel“: 5–8 Jahre, Seitenzahlen laut Amazon
+    // Reihe „Mit Buntstift durch die Bibel“: 5–12 Jahre (Antons Entscheidung vom 11.12.2026), Seitenzahlen laut Amazon
     if (book.id.startsWith('buntstift-')) {
-      const noahWithoutAge = book.id === 'buntstift-02'
-      const coverAge = noahWithoutAge ? '' : book.id === 'buntstift-07' ? '6–8 Jahre' : '5–8 Jahre'
-      assert(book.age === coverAge, `${book.title}: Altersangabe passt nicht zum Cover`)
-      if (noahWithoutAge) {
-        const english = book.editions.find((edition) => edition.language === 'en')
-        assert(english?.age === '', 'Noah: Englisches Alterslabel wurde nicht entfernt')
-        assert(!/5\s*(?:bis|[–-])\s*8/.test(book.description), 'Noah: Deutscher Beschreibungstext enthält eine Altersangabe')
-        assert(!/\bages?\s*\d/i.test(english.description), 'Noah: Englischer Beschreibungstext enthält eine Altersangabe')
+      assert(book.age === '5–12 Jahre', `${book.title}: Altersangabe ist nicht 5–12 Jahre`)
+      for (const edition of book.editions) {
+        assert(edition.age === undefined || edition.age === 'Ages 5–12', `${book.title}: Altersangabe der Ausgabe ${edition.language} weicht ab`)
       }
       const pagesOf = { 'buntstift-01': '74', 'buntstift-02': '82', 'buntstift-03': '70', 'buntstift-04': '86', 'buntstift-05': '70', 'buntstift-06': '70', 'buntstift-07': '78', 'buntstift-08': '72', 'buntstift-09': '90', 'buntstift-10': '78' }
       assert(book.detail.includes(`${pagesOf[book.id]} Seiten`), `${book.title}: Seitenzahl passt nicht zur Ausgabe`)
