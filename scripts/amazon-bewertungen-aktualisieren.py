@@ -3,10 +3,9 @@ in src/data/books.json (Felder amazonRating / amazonRatingCount), danach wird bo
 
 Aufruf:  python scripts/amazon-bewertungen-aktualisieren.py
 Hinweis: Amazon zeigt Besuchern erst Sterne, wenn die Bewertungen öffentlich freigeschaltet sind.
-Bücher ohne öffentliche Bewertung bleiben unverändert (dort lädt die Seite zum Bewerten ein).
+Bücher ohne öffentliche Bewertung bleiben unverändert.
 """
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -15,25 +14,24 @@ sys.path.insert(0, str(ROOT / "admin"))
 import admin_server  # noqa: E402
 
 path = ROOT / "src" / "data" / "books.json"
-state = json.loads(path.read_text(encoding="utf-8"))
+state = admin_server.load_state()
 changed = 0
 for book in state["books"]:
-    url = book.get("amazon") or next((e.get("amazon") for e in book.get("editions", []) if e.get("amazon")), "")
-    match = re.search(r"/dp/([A-Z0-9]{10})", url or "")
-    if not match:
+    asin = admin_server.rating_asin(book)
+    if not asin:
         continue
     try:
-        info = admin_server.parse_amazon(admin_server.fetch_amazon_html(match.group(1)))
+        info = admin_server.parse_amazon(admin_server.fetch_amazon_html(asin))
     except Exception as error:  # noqa: BLE001
         print(f"{book['id']}: Amazon nicht erreichbar ({error})")
         continue
     rating, count = info.get("amazonRating"), info.get("amazonRatingCount")
-    if rating:
-        book["amazonRating"], book["amazonRatingCount"] = rating, count
-        changed += 1
+    updated = admin_server.update_rating(book, rating, count)
+    if updated is not None:
+        changed += int(updated)
         print(f"{book['id']}: {rating} Sterne, {count} Bewertungen")
     else:
-        print(f"{book['id']}: noch keine öffentliche Bewertung")
+        print(f"{book['id']}: keine vollständigen Daten, bisheriger Stand bleibt erhalten")
 path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 admin_server.render_books_ts(state)
 print(f"{changed} Bücher aktualisiert.")

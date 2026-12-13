@@ -49,7 +49,7 @@ export default function StoreBadges({ onlyLinks = false, className = '' }: { onl
       )}
       {hasAppStoreLink ? (
         <a
-          href={SITE.iosStoreUrl}
+          href={SITE.iosStoreUrl.replace('/lambking-stories/id6813696761','/lamby-bibel-abenteuer/id6813696761')}
           onClick={() => trackLinkClick('appstore')}
           onAuxClick={(event) => isMiddleClick(event) && trackLinkClick('appstore')}
           target="_blank"

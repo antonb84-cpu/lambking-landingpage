@@ -83,6 +83,7 @@ export default function Footer() {
     { label: t.nav.books, href: homeHref('#buecher') },
     ...(SITE.hiddenSections.includes('app') ? [] : [{ label: t.nav.app, href: homeHref('#app') }]),
     { label: t.nav.about, href: homeHref('#ueber') },
+    { label: t.nav.support, href: homeHref('#unterstuetzen') },
     { label: t.nav.faq, href: homeHref('#faq') },
     ...(hasForm ? [{ label: t.nav.contact, href: homeHref('#kontakt') }] : []),
     ...(SITE.creatorPartnerEnabled

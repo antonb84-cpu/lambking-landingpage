@@ -3,8 +3,8 @@
     "nav": {
       "books": "Bücher",
       "how": "So funktioniert's",
-      "app": "App",
-      "about": "Über das Projekt",
+      "app": "Lamby App",
+      "about": "Verlag",
       "faq": "FAQ",
       "support": "Unterstützen",
       "languages": "Sprachen",
@@ -301,8 +301,8 @@
     },
     "app": {
       "eyebrow": "Die App",
-      "title": "Entdecke die LambKing App",
-      "text": "In der LambKing App entdecken Kinder biblische Geschichten auf lebendige und leicht verständliche Weise – liebevoll erzählt und ohne Werbung. Kostenlos laden und gleich loslegen.",
+      "title": "Lamby: Bibel Abenteuer",
+      "text": "Mit Lamby entdecken Kinder die Bibel Schritt für Schritt. Gemeinsam lesen, Fragen beantworten, Sterne sammeln und die nächste Geschichte erleben.",
       "ctaWebApp": "Web-App kostenlos öffnen",
       "playSoon": "Google-Play-Link folgt",
       "playAlt": "Jetzt bei Google Play",
@@ -339,7 +339,7 @@
         },
         {
           "q": "Gibt es die Geschichten auch digital?",
-          "a": "Ja. Die LambKing App gibt es bei Google Play und im App Store. Das Laden ist kostenlos."
+          "a": "Ja. Auf der Buchseite findest du die verfügbaren E-Books für Kindle und Google Play Bücher. In der App „Lamby: Bibel Abenteuer“ kannst du Geschichten kostenlos lesen. Weitere Inhalte gibt es mit Lamby Plus."
         },
         {
           "q": "Wie kann ich LambKing Stories unterstützen?",
@@ -504,8 +504,8 @@
     "nav": {
       "books": "Books",
       "how": "How it works",
-      "app": "App",
-      "about": "About the project",
+      "app": "Lamby app",
+      "about": "About us",
       "faq": "FAQ",
       "support": "Support",
       "languages": "Languages",
@@ -802,8 +802,8 @@
     },
     "app": {
       "eyebrow": "The app",
-      "title": "Discover the LambKing App",
-      "text": "In the LambKing App, children discover Bible stories in a vivid and easy-to-understand way – lovingly told and without ads. Free to download, ready to start.",
+      "title": "Lamby Bible Adventures",
+      "text": "Explore the Bible with Lamby, one story at a time. Read together, answer questions, collect stars and discover your next adventure.",
       "ctaWebApp": "Open the free web app",
       "playSoon": "Google Play link coming shortly",
       "playAlt": "Get it on Google Play",
@@ -840,7 +840,7 @@
         },
         {
           "q": "Are the stories available digitally?",
-          "a": "Yes. The LambKing app is available on Google Play and the App Store. It is free to download."
+          "a": "Yes. Check each title for Kindle and Google Play Books editions. Read stories for free in Lamby Bible Adventures, with more activities available through Lamby Plus."
         },
         {
           "q": "How can I support LambKing Stories?",

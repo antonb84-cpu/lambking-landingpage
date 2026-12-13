@@ -122,7 +122,12 @@ export function BookMediaGallery({ book, onZoom, copy, page = false, onCoverClic
           <button type="button" onClick={() => move(1)} aria-label={copy.nextImage} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-white text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"><ArrowRight className="size-5" aria-hidden /></button>
         </div>
       )}
-      {slides.length > 1 && <p className="mt-2 text-center text-xs text-muted-foreground">{copy.mediaSwipeHint}</p>}
+      {page && slides.length > 1 ? <div className="media-thumbs">
+          {slides.map((slide,i) => slide.kind !== 'video' && <button type="button" key={slide.src + i}
+            aria-label={slide.label} aria-pressed={i === index} onClick={() => setIndex(i)}>
+            <img src={slide.src} alt="" loading="lazy" />
+          </button>)}
+        </div> : slides.length > 1 && <p className="mt-2 text-center text-xs text-muted-foreground">{copy.mediaSwipeHint}</p>}
       {book.previewVideo && current.kind !== 'video' && <button type="button" onClick={() => setIndex(slides.length - 1)} className="mx-auto mt-3 flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"><Play className="size-4" aria-hidden />{copy.mediaVideo}</button>}
     </div>
   )

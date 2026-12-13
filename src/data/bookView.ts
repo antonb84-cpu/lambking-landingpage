@@ -2,6 +2,7 @@ import { BookOpen, CheckCircle2, Languages, Palette, ScrollText } from 'lucide-r
 import { CATEGORIES, type Book } from '@/data/books'
 import { coverFor } from '@/data/covers'
 import { editionsOf } from '@/data/editions'
+import amazonRatings from './amazonRatings.json'
 import { textsFor } from '@/data/texts'
 
 // Gemeinsame Helfer für Bücherbereich, Shop-Raster und Produktseite (keine Komponenten).
@@ -52,11 +53,20 @@ export const booksCopyForEdition = (siteLanguage: 'de' | 'en', editionLanguage: 
   return { ...textsFor(siteLanguage).books, ...(editionLanguage ? editionCopyOverrides[editionLanguage] : {}) }
 }
 
-export const localizedBook = (book: Book, language: string): Book => {
+export type RatedBook = Book & {amazonRatingChecked?: string}
+const verified: Record<string, Partial<Pick<RatedBook,'amazonRating'|'amazonRatingCount'|'amazonRatingChecked'>>> = amazonRatings
+
+export const localizedBook = (book: RatedBook, language: string): RatedBook => {
   const edition = editionsOf(book).find((item) => item.language === language)
   if (!edition) return book
+  const rating = edition.amazon !== book.amazon ? undefined :
+    book.amazonRating || book.amazonRatingChecked ? book : verified[edition.amazon]
   return {
     ...book,
+    lang: edition.language === 'en' || edition.language === 'de' ? edition.language : book.lang,
+    amazonRating: rating?.amazonRating,
+    amazonRatingCount: rating?.amazonRatingCount,
+    amazonRatingChecked: rating?.amazonRatingChecked,
     title: edition.title || book.title,
     series: edition.series || book.series,
     age: edition.age || book.age,

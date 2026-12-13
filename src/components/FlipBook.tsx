@@ -64,7 +64,7 @@ function Face({ item, side, spread, alt, count, total }: { item?: Item; side: 'f
   )
 }
 
-export default function FlipBook({ book, size = 'section', onFullscreen }: { book: Book; size?: 'section' | 'dialog'; onFullscreen?: () => void }) {
+export default function FlipBook({ book, size = 'section', onFullscreen, initialLanguage }: { initialLanguage?: string; book: Book; size?: 'section' | 'dialog'; onFullscreen?: (language: string) => void }) {
   const lang = useLang()
   const t = textsFor(lang).tryit
   // Sprachen mit Blätterbuch: je Flagge eine eigene Fassung (Seiten, Cover, Rückseite)
@@ -72,7 +72,7 @@ export default function FlipBook({ book, size = 'section', onFullscreen }: { boo
   // Startsprache = Seitensprache (DE/EN oben), sonst die Sprache des Buches. Wechselt die Seitensprache,
   // wird das Buch von der Seite neu aufgebaut (key im Elternelement) und folgt so der Sprache.
   const [sel, setSel] = useState<string>(() =>
-    flipLangs.includes(lang) ? lang : flipLangs.includes(book.lang) ? book.lang : flipLangs[0] ?? book.lang,
+    initialLanguage && flipLangs.includes(initialLanguage) ? initialLanguage : flipLangs.includes(lang) ? lang : flipLangs.includes(book.lang) ? book.lang : flipLangs[0] ?? book.lang,
   )
   const edition = useMemo(() => book.editions.find((item) => item.language === sel), [book, sel])
   const { src: cover, spread: coverSpread } = coverFor(book, edition)
@@ -424,7 +424,7 @@ export default function FlipBook({ book, size = 'section', onFullscreen }: { boo
         {onFullscreen ? (
           <button
             type="button"
-            onClick={onFullscreen}
+            onClick={() => onFullscreen(sel)}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-primary/25 bg-card px-5 py-2 text-sm font-bold text-primary transition-colors hover:border-primary/50"
           >
             <Maximize2 className="h-4 w-4" aria-hidden />

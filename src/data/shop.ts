@@ -53,7 +53,7 @@ export function initialShopFilter(): ShopFilter {
 /** Auf der Startseite: Filter setzen, ohne neu zu laden. */
 export function applyShopFilter(filter: ShopFilter, scroll = true) {
   window.dispatchEvent(new CustomEvent<ShopFilter>(SHOP_FILTER_EVENT, { detail: filter }))
-  if (scroll) document.getElementById('buecher')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (scroll) requestAnimationFrame(() => document.getElementById('buecher')?.scrollIntoView({ behavior: 'instant', block: 'start' }))
 }
 
 export const AGE_BUCKETS = ['3+', '5-8', '9-12'] as const

@@ -10,6 +10,6 @@ export function openBookById(id: string) {
 // Öffnet das große Blätterbuch (Leseprobe) eines Buches in einem Fenster.
 export const OPEN_FLIP_EVENT = 'lambking:open-flip'
 
-export function openFlipBookById(id: string) {
-  window.dispatchEvent(new CustomEvent(OPEN_FLIP_EVENT, { detail: id }))
+export function openFlipBookById(id: string, language?: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_FLIP_EVENT, { detail: {id, language} }))
 }

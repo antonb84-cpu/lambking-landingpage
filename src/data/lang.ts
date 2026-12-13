@@ -15,15 +15,15 @@ export type Lang = 'de' | 'en'
 const META: Record<'home' | 'creatorPartner', Record<Lang, { title: string; description: string; canonical: string }>> = {
   home: {
     de: {
-      title: 'LambKing Stories – Bibelgeschichten für Kinder: Malbücher & App',
+      title: 'LambKing Stories – Christliche Kinderbücher & Malbücher',
       description:
-        'Bibelgeschichten für Kinder: Malbücher und Kinderbücher zum Reinschauen und Bestellen bei Amazon – und die LambKing App mit Geschichten zum Lesen, Hören und Ausmalen, ohne Werbung.',
+        'Entdeckt christliche Bilderbücher, Malbücher und E-Books für Kinder. Lest gemeinsam eine Leseprobe oder erlebt mit Lamby biblische Abenteuer.',
       canonical: 'https://lambking.store/',
     },
     en: {
-      title: 'LambKing Stories – Bible Stories for Kids: Coloring Books & App',
+      title: 'LambKing Stories – Christian Picture Books & Coloring Books',
       description:
-        "Bible stories for kids: coloring books and children's books to look inside and order via Amazon – and the LambKing app with stories to read, hear and color, without ads.",
+        "Explore Christian picture books, coloring books and e-books for children. Read a sample together or experience Bible adventures with Lamby.",
       canonical: 'https://lambking.store/',
     },
   },
@@ -46,13 +46,16 @@ const META: Record<'home' | 'creatorPartner', Record<Lang, { title: string; desc
 function initialLang(): Lang {
   if (typeof window === 'undefined') return 'de'
   const url = new URLSearchParams(window.location.search).get('lang')
-  if (url === 'en' || url === 'de') return url
-  const saved = window.localStorage.getItem('lambking-lang')
-  return saved === 'en' ? 'en' : 'de'
+  if (url === 'en' || url === 'de') {
+    try { window.localStorage.setItem('lambking-lang', url) } catch { /* privates Fenster */ }
+    return url
+  }
+  try { return window.localStorage.getItem('lambking-lang') === 'en' ? 'en' : 'de' } catch { return 'de' }
 }
 
 function applyDocumentMeta(l: Lang) {
   if (typeof document === 'undefined') return
+  document.documentElement.lang = l
   if (isBookPath()) return // Buchseiten behalten ihren eigenen Titel, ihre Beschreibung und ihren Canonical aus dem Build
   const page = SITE.creatorPartnerEnabled && isCreatorPartnerPath() ? 'creatorPartner' : 'home'
   const meta = META[page][l]
@@ -74,7 +77,10 @@ const subs = new Set<() => void>()
 export function setLang(l: Lang) {
   current = l
   if (typeof window !== 'undefined') {
-    window.localStorage.setItem('lambking-lang', l)
+    const url = new URL(window.location.href)
+    url.searchParams.set('lang', l)
+    history.replaceState(history.state, '', url)
+    try { window.localStorage.setItem('lambking-lang', l) } catch { /* privates Fenster */ }
     applyDocumentMeta(l)
   }
   subs.forEach((f) => f())

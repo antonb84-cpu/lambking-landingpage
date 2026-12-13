@@ -6,6 +6,7 @@
 
 import { SITE } from './books'
 import type { Lang } from './lang'
+import shopCopy from './shopCopy.json'
 import defaultTexts from './texts.defaults.json'
 
 export const TEXTS = defaultTexts
@@ -40,5 +41,14 @@ function mergeTexts<T>(defaults: T, saved: DeepPartial<T> | undefined): T {
 
 export function textsFor(lang: Lang): Texts {
   const saved = (SITE as SiteWithFrontendTexts).frontendTexts?.[lang]
-  return mergeTexts(TEXTS[lang], saved)
+  const merged = mergeTexts(TEXTS[lang], saved)
+  const updates: Record<string, string> = shopCopy[lang]
+  const current = (v: string) => Object.hasOwn(updates,v) ? updates[v] : v
+  // Nur bekannte alte Standardtexte migrieren, eigene Redaktion beibehalten.
+  return {
+    ...merged,
+    nav: {...merged.nav, app:current(merged.nav.app), about:current(merged.nav.about)},
+    app: {...merged.app, title:current(merged.app.title), text:current(merged.app.text)},
+    faq: {...merged.faq, items:merged.faq.items.map(item => ({...item,a:current(item.a)}))},
+  }
 }

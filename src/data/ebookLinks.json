@@ -18,6 +18,12 @@
     ]
   },
   "nacht-voller-freude": {
+    "de": [
+      {
+        "store": "kindle",
+        "url": "https://www.amazon.de/dp/B0H377TMWS"
+      }
+    ],
     "en": [
       {
         "store": "google",

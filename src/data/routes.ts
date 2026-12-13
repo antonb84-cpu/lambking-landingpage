@@ -6,7 +6,7 @@ export function isCreatorPartnerPath(pathname = window.location.pathname): boole
 }
 
 export function homeHref(anchor = ''): string {
-  return isCreatorPartnerPath() ? `./${anchor}` : anchor || '#top'
+  return window.location.pathname === new URL('.', document.baseURI).pathname ? anchor || '#top' : new URL(anchor || '#top', new URL('.', document.baseURI)).href
 }
 
 export function creatorPartnerHref(): string {

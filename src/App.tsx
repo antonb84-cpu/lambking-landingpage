@@ -1,12 +1,10 @@
 import { useEffect } from 'react'
 import Header from '@/sections/Header'
-import Hero from '@/sections/Hero'
-import UspBand from '@/sections/UspBand'
 import Mascot from '@/sections/Mascot'
 import TryIt from '@/sections/TryIt'
-import MobileCta from '@/components/MobileCta'
 import FlipBookDialog from '@/components/FlipBookDialog'
 import Family from '@/sections/Family'
+import { Collections } from '@/sections/Hero'
 import Shop from '@/sections/Shop'
 import ProductPage from '@/sections/ProductPage'
 import AppSection from '@/sections/AppSection'
@@ -66,20 +64,18 @@ export default function App() {
       </a>
       <Header />
       <main id="inhalt">
-        <Hero />
         <Shop />
-        <UspBand />
+        <Collections />
         {!SITE.hiddenSections.includes('app') && <AppSection />}
         {!SITE.hiddenSections.includes('tryit') && <TryIt />}
-        <Family />
         <Mascot />
+        <Family />
         {!SITE.hiddenSections.includes('supportedWorks') && <SupportedWorks />}
         {SITE.creatorPartnerEnabled ? <CreatorPartnerTeaser /> : null}
         <Faq />
         <Contact />
       </main>
       <Footer />
-      <MobileCta />
       <FlipBookDialog />
       {typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('zaehler-test') ? <CounterSelfTest /> : null}
     </div>

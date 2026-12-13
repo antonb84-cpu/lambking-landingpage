@@ -73,7 +73,20 @@ IMPRESSUM_PLATZHALTER = ("[", "REPLACE_ME", "Straße und Hausnummer",
 # ─────────────────────────── Daten laden/speichern ───────────────────────────
 
 def load_state() -> dict:
-    return json.loads(DATA_JSON.read_text(encoding="utf-8"))
+    state = json.loads(DATA_JSON.read_text(encoding="utf-8"))
+    # Ergänzende Verlagsdaten sind von Kontakt- und Rechtstexten getrennt.
+    ratings = json.loads(DATA_JSON.with_name("amazonRatings.json").read_text(encoding="utf-8"))
+    for book in state["books"]:
+        if not book.get("amazonRating") and not book.get("amazonRatingChecked"):
+            book.update(ratings.get(book.get("amazon"), {}))
+    copy = json.loads(DATA_JSON.with_name("shopCopy.json").read_text(encoding="utf-8"))
+    for lang, saved in state["site"].get("frontendTexts", {}).items():
+        replacements = copy.get(lang, {})
+        for group in [saved.get("nav", {}), saved.get("app", {}), *saved.get("faq", {}).get("items", [])]:
+            for key, value in group.items():
+                if isinstance(value, str) and value in replacements:
+                    group[key] = replacements[value]
+    return state
 
 
 def save_state(state: dict):
@@ -272,6 +285,7 @@ def render_books_ts(state: dict):
     out.append("  /** Beim letzten Amazon-Import übernommene Kundenbewertung. */")
     out.append("  amazonRating?: number")
     out.append("  amazonRatingCount?: number")
+    out.append("  amazonRatingChecked?: string")
     out.append("  /** Dieses Buch wird im Startbereich als bewegbares Vorschaubuch gezeigt. */")
     out.append("  showInHero?: boolean")
     out.append("  /** Angekündigtes Buch: „Bald erhältlich“ statt Kaufknopf, mit Vorschauseiten (Blick ins Buch). */")
@@ -332,6 +346,8 @@ def render_books_ts(state: dict):
         rating = b.get("amazonRating")
         if isinstance(rating, (int, float)) and not isinstance(rating, bool):
             out.append(f"    amazonRating: {float(rating):.1f},")
+        if b.get("amazonRatingChecked"):
+            out.append(f"    amazonRatingChecked: {json.dumps(b['amazonRatingChecked'])},")
         rating_count = b.get("amazonRatingCount")
         if isinstance(rating_count, int) and not isinstance(rating_count, bool) and rating_count >= 0:
             out.append(f"    amazonRatingCount: {rating_count},")
@@ -398,6 +414,25 @@ def fetch(url: str) -> str:
     })
     with urllib.request.urlopen(req, timeout=30) as r:
         return decode_html(r.read(), r.headers.get_content_charset() or "")
+
+
+def rating_asin(book):
+    # Der vorhandene Import arbeitet nur mit Amazon.de. Niemals eine andere
+    # Ausgabe als Ersatz verwenden oder ausgeblendete Titel aktualisieren.
+    if book.get("hidden") or book.get("comingSoon"):
+        return None
+    match = re.fullmatch(r"https://(?:www\.)?amazon\.de/dp/([A-Z0-9]{10})/?", book.get("amazon") or "")
+    return match.group(1) if match else None
+
+
+def update_rating(book, rating, count):
+    if not (isinstance(rating, (int, float)) and 0 < rating <= 5 and isinstance(count, int) and count > 0):
+        return None
+    fields = {"amazonRating": rating, "amazonRatingCount": count,
+              "amazonRatingChecked": datetime.date.today().isoformat()}
+    changed = any(book.get(key) != value for key, value in fields.items())
+    book.update(fields)
+    return changed
 
 
 def fetch_amazon_html(asin: str) -> str:
@@ -1163,6 +1198,8 @@ class Handler(BaseHTTPRequestHandler):
             state["books"].append(book)
         else:
             book = existing
+        previous_rating = (book.get("amazonRating"), book.get("amazonRatingCount"))
+        previous_url = book.get("amazon")
         old_cover = book.get("cover", "")
         old_samples = list(book.get("samples", []))
 
@@ -1306,6 +1343,11 @@ class Handler(BaseHTTPRequestHandler):
             book["amazonRatingCount"] = rating_count
         else:
             book.pop("amazonRatingCount", None)
+        current_rating = (book.get("amazonRating"), book.get("amazonRatingCount"))
+        if current_rating != previous_rating and all(current_rating):
+            book["amazonRatingChecked"] = datetime.date.today().isoformat()
+        elif not all(current_rating) or previous_url != book.get("amazon"):
+            book["amazonRatingChecked"] = "removed" if previous_rating[0] or book.get("amazonRatingChecked") else ""
         book["highlights"] = [h.strip() for h in fields.get("highlights", "").split("\n") if h.strip()]
         if fields.get("isNew") == "1":
             book["releaseDate"] = datetime.date.today().isoformat()
@@ -1832,25 +1874,22 @@ class Handler(BaseHTTPRequestHandler):
         state = load_state()
         report, changed = [], 0
         for book in state["books"]:
-            url = book.get("amazon") or next((e.get("amazon") for e in book.get("editions", []) if e.get("amazon")), "")
-            match = re.search(r"/dp/([A-Z0-9]{10})", url or "")
-            title = book.get("title", book["id"])[:60]
-            if not match:
-                report.append({"book": title, "status": "skip", "text": "kein Amazon-Link"})
+            asin = rating_asin(book)
+            if not asin:
                 continue
+            title = book.get("title", book["id"])[:60]
             try:
-                info = parse_amazon(fetch_amazon_html(match.group(1)))
+                info = parse_amazon(fetch_amazon_html(asin))
             except Exception:
-                report.append({"book": title, "status": "unsure", "text": "Amazon nicht erreichbar"})
+                report.append({"book": title, "status": "unsure", "text": "Amazon nicht erreichbar. Bisheriger Stand bleibt erhalten."})
                 continue
             rating, count = info.get("amazonRating"), info.get("amazonRatingCount")
-            if rating:
-                if (book.get("amazonRating"), book.get("amazonRatingCount")) != (rating, count):
-                    changed += 1
-                book["amazonRating"], book["amazonRatingCount"] = rating, count
+            updated = update_rating(book, rating, count)
+            if updated is not None:
+                changed += int(updated)
                 report.append({"book": title, "status": "ok", "text": f"{rating} Sterne, {count} Bewertungen"})
             else:
-                report.append({"book": title, "status": "none", "text": "noch keine öffentliche Bewertung"})
+                report.append({"book": title, "status": "unsure", "text": "Keine vollständigen Bewertungsdaten gefunden. Bisheriger Stand bleibt erhalten."})
         if changed:
             save_state(state)
         self.send_json({"ok": True, "changed": changed, "report": report})

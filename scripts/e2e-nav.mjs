@@ -127,7 +127,7 @@ try {
   {
     const before = await targetCount()
     const res = await evalJs(`(() => {
-      const a = [...document.querySelectorAll('header nav a')].find(x => x.textContent.trim() === 'Alle Bücher')
+      const a = [...document.querySelectorAll('header nav a')].find(x => x.textContent.trim() === 'Bücher')
       if (!a) return 'NICHT GEFUNDEN'
       a.click(); return 'ok'
     })()`)
@@ -141,14 +141,16 @@ try {
   }
 
   const tests = [
-    ['App', '#app'],
-    ['Über das Projekt', '#ueber'],
+    ['Reihen', '#reihen'],
+    ['Themen', '#themen'],
+    ['Lamby App', '#app'],
+    ['Verlag', '#ueber'],
     ['FAQ', '#faq'],
   ]
   for (const [label, hash] of tests) {
     const before = await targetCount()
     const res = await evalJs(`(() => {
-      const a = [...document.querySelectorAll('header nav a')].find(x => x.textContent.trim() === ${JSON.stringify(label)})
+      const a = [...document.querySelectorAll('header nav a, footer a')].find(x => x.textContent.trim() === ${JSON.stringify(label)})
       if (!a) return 'NICHT GEFUNDEN'
       a.click(); return 'ok'
     })()`)
@@ -211,7 +213,7 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false })
     const buttonLayoutJson = await evalJs(`(() => {
       const box = document.querySelector('main h1').closest('div')
-      const amazon = box.querySelector('a[href*="amazon."] img[src*="buttons/amazon"]')?.closest('a')?.getBoundingClientRect()
+      const amazon = box.querySelector('a.purchase[href*="amazon."]')?.getBoundingClientRect()
       const discount = [...box.querySelectorAll('button')].find(b => b.textContent.includes('Mengenrabatt ab 10 Stück'))?.getBoundingClientRect()
       return JSON.stringify({amazon:{x:amazon?.x,width:amazon?.width}, discount:{x:discount?.x,width:discount?.width}})
     })()`)
@@ -414,6 +416,48 @@ try {
     const ok = invalid === true
     console.log(`${ok ? '✓' : '✗'} Creator-Bewerbungsformular verhindert unvollständige Übermittlung`)
     if (!ok) fehler++
+  }
+
+  // Die Suche muss die Bücher über Lesesituation und Thema finden. Die
+  // Ausgabenwahl darf nur zum ausgewählten Buch beim richtigen Händler führen.
+  {
+    const verify = (ok, text) => {
+      console.log((ok ? '✓ ' : '✗ ') + text)
+      if (!ok) fehler++
+    }
+    const layout = async (label, width) => {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: width < 500 ? 844 : 960, deviceScaleFactor: 1, mobile: width < 500 })
+      const fits = await evalJs('document.documentElement.scrollWidth <= window.innerWidth')
+      verify(fits, label+' bei '+width+' px ohne horizontales Scrollen')
+      if (process.env.LK_VISUAL_DIR) {
+        const { writeFileSync } = await import('node:fs')
+        const { data } = await send('Page.captureScreenshot', { format: 'png' })
+        writeFileSync(join(process.env.LK_VISUAL_DIR,label+'-'+width+'.png'),Buffer.from(data,'base64'))
+      }
+    }
+    const base = 'http://127.0.0.1:'+HTTP_PORT+'/'
+    await send('Page.navigate',{url:base+'?lang=de'})
+    await waitForPageState("document.querySelectorAll('.shelf-book').length === 3 && [...document.querySelectorAll('.seasonal-books img')].every(i => i.naturalWidth)")
+    for (const w of [1366,640,390,320]) await layout('Start',w)
+    for (const [q,n] of [['Weihnachten',2],['Advent',2],['Ostern',1],['Malbuch',10],['Zachaeus',2],['Zachäus',2]]) {
+      await send('Page.navigate',{url:base+'?lang=de&q='+encodeURIComponent(q)+'#buecher'})
+      await waitForPageState("document.getElementById('shop-search')?.value === "+JSON.stringify(q)+" && !!document.querySelector('#buecher article')")
+      const count = await evalJs("document.querySelectorAll('#buecher article').length")
+      verify(count === n, 'Suche '+q+' → '+count+' von '+n+' erwarteten Büchern')
+      if (q.startsWith('Zach')) verify(await evalJs("!!document.querySelector('#buecher h3 a[href*=der-mann-im-baum]') && !!document.querySelector('#buecher h3 a[href*=mit-jesus-unterwegs]')"), 'Beide Bücher zu '+q+' gefunden')
+      if (q === 'Weihnachten') await layout('Suche',320)
+    }
+    await send('Page.navigate',{url:base+'buch/eine-nacht-voller-freude-jesus-wird-geboren/?lang=de'})
+    const ready = await waitForPageState("!!document.querySelector('.product-copy .purchase[href*=\"B0HT4VWJ2V\"]') && !!document.querySelector('.rating-link[href*=\"B0HT4VWJ2V#customerReviews\"]')")
+    verify(ready,'Deutsches Weihnachtsbuch mit passendem Bewertungslink')
+    if (ready) {
+      for (const w of [1366,640,390,320]) await layout('Buch',w)
+      await evalJs("[...document.querySelectorAll('.format-row button')].find(x => x.textContent.includes('Kindle'))?.click()")
+      verify(await waitForPageState("document.querySelectorAll('.purchase[href$=\"B0H377TMWS\"]').length === 2 && document.querySelector('.mobile-order a').getBoundingClientRect().width > 0 && document.querySelector('.mobile-order a').textContent.includes('Kindle')"),'Mobiler und regulärer Kaufknopf wechseln beide auf Kindle')
+      await evalJs("[...document.querySelectorAll('.edition-row button')].find(x => x.textContent.includes('English'))?.click()")
+      verify(await waitForPageState("document.documentElement.lang === 'de' && document.querySelector('.product-copy h1')?.lang === 'en' && !document.querySelector('.product-copy [href*=\"B0HT4VWJ2V\"], .purchase[href*=\"B0H377TMWS\"],.product-copy .rating-link strong')"), 'Englische Ausgabe behält keine deutschen Kauf- oder Bewertungsdaten')
+    }
+    await send('Emulation.clearDeviceMetricsOverride')
   }
 
   {

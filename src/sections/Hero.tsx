@@ -1,91 +1,126 @@
+import AmazonRating from '@/components/AmazonRating'
 import type { CSSProperties } from 'react'
-import { Star } from 'lucide-react'
-import Reveal from '@/components/Reveal'
-import RichText from '@/components/RichText'
-import StoreBadges from '@/components/StoreBadges'
-import { BOOKS, SITE } from '@/data/books'
+import { ArrowRight } from 'lucide-react'
+import { BOOKS, SITE, type Book } from '@/data/books'
+import { bookPath } from '@/data/bookLink'
+import { localizedBook, typeLabelOf } from '@/data/bookView'
+import { hasEdition } from '@/data/catalog'
 import { useLang } from '@/data/lang'
-import { shopTexts } from '@/data/shop'
+import { applyShopFilter, shopHref } from '@/data/shop'
 import { textsFor } from '@/data/texts'
+import { splitTitle, volumeLabel } from '@/data/titles'
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, Number.isFinite(value) ? value : min))
-
-// Echte Amazon-Bewertungen über alle sichtbaren Bücher (gewichteter Durchschnitt) – nie erfunden.
-function amazonSummary(): { rating: number; count: number } | null {
-  if (!SITE.showRatings) return null
-  const rated = BOOKS.filter((book) => typeof book.amazonRating === 'number' && (book.amazonRatingCount ?? 0) > 0)
-  const count = rated.reduce((sum, book) => sum + (book.amazonRatingCount ?? 0), 0)
-  if (!count) return null
-  const rating = rated.reduce((sum, book) => sum + (book.amazonRating ?? 0) * (book.amazonRatingCount ?? 0), 0) / count
-  return { rating, count }
-}
-
-// Titelbereich als Shop-Banner: links Überschrift und Knöpfe auf ruhigem Grund, rechts das Titelbild.
-// So liegt kein Text mehr über dem Bild, und die Bücher beginnen kurz darunter.
-// Der Bildausschnitt kommt weiter aus dem Admin (Reiter „Startseite & Medien“).
+// Nach Weihnachten übernimmt der Fischfang die Titelfläche, ohne erneuten Build.
 export default function Hero() {
   const lang = useLang()
-  const t = textsFor(lang)
-  const summary = amazonSummary()
-  const locale = lang === 'de' ? 'de-DE' : 'en-US'
-  const h = SITE.hero
-  const imageStyle = {
-    '--hero-pos-m': `${clamp(h.focusMobile.x, 0, 100)}% ${clamp(h.focusMobile.y, 0, 100)}%`,
-    '--hero-pos-d': `${clamp(h.focusDesktop.x, 0, 100)}% ${clamp(h.focusDesktop.y, 0, 100)}%`,
-  } as CSSProperties
+  const de = lang === 'de'
+  const books = BOOKS.filter(b => !b.comingSoon && hasEdition(b,lang))
+  const get = (id: string) => books.find(b => b.id === id)
+  const advent = new Date().getMonth() >= 10 && get('nacht-voller-freude') && get(de ? 'buntstift-08' : 'christmas-story-coloring-en')
+  const story = get(advent ? 'nacht-voller-freude' : 'simons-boot') ?? books.find(b => b.category === 'geschichten')
+  const color = get(advent ? (de ? 'buntstift-08' : 'christmas-story-coloring-en') : (de ? 'buntstift-09' : 'buntstift-02'))
+    ?? books.find(b => b.category === 'malbuecher')
+  const line = advent
+    ? (de ? ['Weihnachten', 'in Bethlehem', 'Lest gemeinsam, wie Jesus geboren wurde, oder malt die Geschichte mit euren Lieblingsfarben aus.']
+          : ['Christmas', 'in Bethlehem', 'Read the story of Jesus’ birth together or bring it to life with your favorite colors.'])
+    : (de ? ['Mit Jesus', 'auf dem See', 'Was macht Simon, als Jesus ihn bittet, die Netze noch einmal auszuwerfen? Entdeckt die Geschichte gemeinsam.']
+          : ['On the lake', 'with Jesus', 'What will Simon do when Jesus asks him to cast his nets again? Read together or choose a coloring adventure.'])
+  const labels = de ? ['Zum Vorlesen','Zum Ausmalen'] : ['Read together','Start coloring']
+  return <section id="top" className="store-hero">
+    <div className="store-width seasonal">
+      <div className="seasonal-text">
+        <p className="store-kicker">{de ? 'Mit Kindern die Bibel entdecken' : 'Explore the Bible with children'}</p>
+        <h1>{line[0]} <em>{line[1]}</em></h1>
+        <p>{line[2]}</p>
+      </div>
+      <div className="seasonal-books">
+        {[story,color].map((book,i) => book && <a key={book.id} href={bookPath(book)}>
+          <img src={localizedBook(book,lang).cover} fetchPriority="high" alt={localizedBook(book,lang).title}/>
+          <span>{labels[i]}</span>
+        </a>)}
+      </div>
+      <div className="seasonal-actions">
+        {[story,color].map((book,i) => book && <a key={book.id} className={i ? 'store-btn outline-btn' : 'store-btn'} href={bookPath(book)}>{labels[i]}</a>)}
+      </div>
+      {story && <div className="seasonal-rating"><AmazonRating book={localizedBook(story,lang)} compact named /></div>}
+    </div>
+  </section>
+}
 
-  return (
-    <section id="top" className="bg-background">
-      <div className="mx-auto max-w-7xl sm:px-6 sm:pt-5">
-        <div className="grid overflow-hidden bg-[#fffdf8] sm:rounded-3xl sm:border sm:border-[#e6dcc3] sm:shadow-[0_18px_30px_-24px_rgba(21,49,103,0.55)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-          <div className="relative aspect-[16/9] lg:order-last lg:aspect-auto lg:min-h-[400px]">
-            <picture>
-              <source media="(min-width: 768px)" srcSet="images/hero-titel.webp" type="image/webp" />
-              <source media="(min-width: 768px)" srcSet="images/hero-titel.jpg" />
-              <source srcSet="images/hero-titel-mobil.webp" type="image/webp" />
-              <img
-                src="images/hero-titel-mobil.jpg"
-                alt={t.hero.videoAlt}
-                fetchPriority="high"
-                decoding="async"
-                style={imageStyle}
-                className="absolute inset-0 h-full w-full object-cover object-[var(--hero-pos-m)] lg:object-[var(--hero-pos-d)]"
-              />
-            </picture>
-          </div>
+function ShelfBook({book}: {book: Book}) {
+  const lang = useLang()
+  const shown = localizedBook(book, lang)
+  const {main,sub} = splitTitle(shown)
+  const href = bookPath(book)
+  return <article className="shelf-book">
+    <img alt="" src={shown.cover} loading="lazy" />
+    <div>
+      <p className="store-kicker">{[book.category === 'geschichten' ? (lang === 'de' ? 'Bilderbuch' : 'Picture book') : typeLabelOf(book,lang), volumeLabel(shown)].filter(Boolean).join(' · ')}</p>
+      <h3><a href={href}>{main}</a></h3>
+      {sub && <p>{sub}</p>}
+      <span className="store-link">{lang === 'de' ? 'Zum Buch' : 'View book'}</span>
+    </div>
+  </article>
+}
 
-          <Reveal className="flex flex-col justify-center px-4 py-7 sm:px-8 lg:py-9 lg:pl-10 lg:pr-8">
-            <h1 className="font-display text-3xl font-semibold leading-[1.14] tracking-tight sm:text-4xl xl:text-[2.6rem]">
-              <span className="lg:block">{t.hero.title1}</span>{' '}
-              <span className="italic text-accent lg:block">{t.hero.title2}</span>
-            </h1>
-            <p className="mt-3 text-base font-medium leading-relaxed text-foreground/80">
-              <RichText text={t.hero.subtitle} />
-            </p>
-            {/* Statt eines Knopfes zu den Büchern (die beginnen gleich darunter): ein Hinweis auf die App mit den Store-Knöpfen */}
-            {!SITE.hiddenSections.includes('app') ? (
-              <div className="mt-6">
-                <p className="font-display text-xl font-semibold leading-tight">{shopTexts(lang).heroApp}</p>
-                <StoreBadges onlyLinks className="mt-3" />
-              </div>
-            ) : null}
-            {summary ? (
-              <a href="#buecher" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-foreground/80">
-                <span className="flex items-center gap-0.5 text-accent" aria-hidden>
-                  {[1, 2, 3, 4, 5].map((value) => (
-                    <Star key={value} className="h-4 w-4" fill={value <= Math.round(summary.rating) ? 'currentColor' : 'none'} />
-                  ))}
-                </span>
-                <span>
-                  {t.hero.ratingLine
-                    .replace('{rating}', summary.rating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }))
-                    .replace('{count}', summary.count.toLocaleString(locale))}
-                </span>
-              </a>
-            ) : null}
-          </Reveal>
+export function Highlights() {
+  const lang = useLang()
+  const de = lang === 'de'
+  const available = BOOKS.filter(b => hasEdition(b,lang) && !b.comingSoon)
+  const newest = available.filter(b => b.releaseDate).sort((a,b) => b.releaseDate!.localeCompare(a.releaseDate!))[0]
+  const ids = [...new Set([newest?.id,'buntstift-02',de ? 'zachaeus' : 'the-man-in-the-tree', ...available.map(b => b.id)])]
+  const picks = ids.map(id => available.find(b => b.id === id)).filter((b): b is Book => !!b).slice(0,3)
+  return <div className="store-width highlight-shelf">
+    <div className="shelf-heading">
+      <h2>{de ? 'Entdecke unser Programm' : 'Explore our books'}</h2>
+      <a className="store-link" href={shopHref()} onClick={e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return
+        e.preventDefault()
+        applyShopFilter({category:'',query:''})
+      }}>{de ? 'Alle Bücher ansehen' : 'See all books'} <ArrowRight size={16}/></a>
+    </div>
+    <div className="shelf-books">{picks.map(b => <ShelfBook key={b.id} book={b}/>)}</div>
+  </div>
+}
+
+export function Collections() {
+  const lang = useLang()
+  const de = lang === 'de'
+  const series = BOOKS.filter(b => b.id.startsWith('buntstift-') && hasEdition(b,lang) && !b.comingSoon)
+    .sort((a,b) => a.id.localeCompare(b.id))
+  const tags = de ? ['Weihnachten', 'Ostern', 'Jesus', 'Vorlesen', 'Ausmalen'] : ['Christmas','Easter','Jesus','Read aloud','Coloring']
+  return <>
+    <section id="reihen" className="store-series">
+      <div className="store-width series-wrap">
+        <div>
+          <p className="store-kicker">{de ? 'Unsere Buchreihen' : 'Our book series'}</p>
+          <h2>{de ? 'Mit Buntstift durch die Bibel' : 'Coloring Through the Bible'}</h2>
+          <p>{de ? 'Von der Schöpfung bis zur Auferstehung. Links lest ihr die Geschichte, rechts könnt ihr das passende Bild ausmalen.' : 'Read a Bible story on the left and color the matching picture on the right.'}</p>
+          <a className="store-btn outline-btn" href={shopHref({category:'malbuecher',query:de?'Mit Buntstift durch die Bibel':'Coloring Through the Bible'})}>
+            {de ? 'Alle ' + series.length + ' Bände' : 'All ' + series.length + ' volumes'} <ArrowRight size={16}/></a>
+        </div>
+        <div className="series-books">
+          {series.slice(0,3).map(b => <a key={b.id} href={bookPath(b)}><img alt={localizedBook(b,lang).title} src={localizedBook(b,lang).cover} loading="lazy"/></a>)}
         </div>
       </div>
     </section>
-  )
+    <section id="themen" className="store-width store-topics">
+      <h2>{de ? 'Themen entdecken' : 'Explore by topic'}</h2>
+      <div>{tags.map(tag => <a key={tag} href={shopHref({query:tag})}>{tag} <ArrowRight size={16}/></a>)}</div>
+    </section>
+  </>
+}
+
+// Der redaktionell gewählte Bildausschnitt bleibt im App-Bereich erhalten.
+export function LambyIllustration() {
+  const t = textsFor(useLang())
+  const h = SITE.hero
+  const style = {
+    '--hero-pos-m': h.focusMobile.x + '% ' + h.focusMobile.y + '%',
+    '--hero-pos-d': h.focusDesktop.x + '% ' + h.focusDesktop.y + '%',
+  } as CSSProperties
+  return <picture className="lamby-scene">
+    <source media="(min-width: 768px)" srcSet="images/hero-titel.webp" />
+    <img src="images/hero-titel-mobil.webp" alt={t.hero.videoAlt} loading="lazy" style={style} />
+  </picture>
 }

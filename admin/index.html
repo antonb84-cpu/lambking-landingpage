@@ -1073,12 +1073,17 @@ function renderAnalyticsTable(clicks){
     const editions = Array.isArray(book.editions) && book.editions.length
       ? book.editions
       : ((book.amazon || '').startsWith('https://') ? [{language:book.lang || 'de', amazon:book.amazon}] : []);
-    return editions.filter(edition => (edition.amazon || '').startsWith('https://')).map(edition => {
+    const kindle = BOOK_LANGUAGES.filter(([code]) => byBook.has(book.id + '-kindle-' + code))
+      .map(([code, lang]) => {
+        const c = byBook.get(book.id + '-kindle-' + code);
+        return `<tr><td>${esc(book.title)}<br><small>Kindle · ${esc(lang)}</small></td><td>${formatCount(c.today)}</td><td>${formatCount(c.week)}</td><td><b>${formatCount(c.total)}</b></td></tr>`;
+      });
+    return kindle.concat(editions.filter(edition => (edition.amazon || '').startsWith('https://')).map(edition => {
       const count = byBook.get(`${book.id}-${edition.language}`)
         || (edition.language === (book.lang || 'de') ? byBook.get(book.id) : null)
         || {};
       return `<tr><td>${esc(book.title)}<br><small>${esc(languageLabels.get(edition.language) || edition.language.toUpperCase())}</small></td><td>${formatCount(count.today)}</td><td>${formatCount(count.week)}</td><td><b>${formatCount(count.total)}</b></td></tr>`;
-    });
+    }));
   }).join('');
   return `<div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Amazon-Knopf des Buches</th><th>Heute</th><th>Woche</th><th>Gesamt</th></tr></thead><tbody>${rows || '<tr><td colspan="4">Noch keine Bücher mit Amazon-Link vorhanden.</td></tr>'}</tbody></table></div>`;
 }
@@ -2455,7 +2460,9 @@ async function updateRatings(){
     const rows = (d.report || []).map(r => `<li><span class="light ${dot[r.status] || 'unsure'}"></span><span style="flex:1;"><b>${esc(r.book)}</b></span><span>${esc(r.text)}</span></li>`).join('');
     const headline = d.changed
       ? `<p><b>✓ ${d.changed} Bewertung${d.changed === 1 ? '' : 'en'} aktualisiert.</b> Die neuen Sterne sind lokal gespeichert und gehen mit „Veröffentlichen“ live.</p>`
-      : '<p><b>Keine neuen Bewertungen gefunden.</b> Alles ist auf dem aktuellen Stand.</p>';
+      : (d.report || []).some(r => r.status === 'unsure')
+        ? '<p><b>Einige Bewertungen konnten nicht geprüft werden.</b> Die gespeicherten Werte bleiben erhalten.</p>'
+        : '<p><b>Keine Änderungen bei den geprüften Ausgaben.</b></p>';
     showResult('⭐ Amazon-Bewertungen', headline + '<ul class="link-list">' + rows + '</ul>');
     if (d.changed) await load();
   } catch (e){

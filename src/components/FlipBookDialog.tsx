@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import FlipBook from '@/components/FlipBook'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { localizedBook } from '@/data/bookView'
 import { BOOKS } from '@/data/books'
 import { flipLanguagesFor, flipPagesFor, flipTotalFor } from '@/data/flipbooks'
 import { useLang } from '@/data/lang'
@@ -11,16 +12,21 @@ import { textsFor } from '@/data/texts'
 export default function FlipBookDialog() {
   const lang = useLang()
   const t = textsFor(lang).tryit
+  const [language, setLanguage] = useState<string>()
   const [id, setId] = useState<string | null>(null)
 
   useEffect(() => {
-    const onOpen = (event: Event) => setId(String((event as CustomEvent).detail ?? '') || null)
+    const onOpen = (event: Event) => {
+      const detail = (event as CustomEvent).detail
+      setId(typeof detail === 'string' ? detail : detail.id)
+      setLanguage(detail.language)
+    }
     window.addEventListener(OPEN_FLIP_EVENT, onOpen)
     return () => window.removeEventListener(OPEN_FLIP_EVENT, onOpen)
   }, [])
 
   const book = BOOKS.find((item) => item.id === id) ?? null
-  const first = book ? flipLanguagesFor(book.id)[0] : undefined
+  const first = book ? language ?? (flipLanguagesFor(book.id).includes(lang) ? lang : flipLanguagesFor(book.id)[0]) : undefined
   const count = book && first ? flipPagesFor(book.id, first)?.length ?? 0 : 0
   const total = book && first ? flipTotalFor(book.id, first) ?? count : 0
 
@@ -34,7 +40,7 @@ export default function FlipBookDialog() {
         {book ? (
           <>
             <DialogHeader className="pr-12 text-left">
-              <DialogTitle className="font-display text-xl font-semibold leading-tight sm:text-2xl">{book.title}</DialogTitle>
+              <DialogTitle className="font-display text-xl font-semibold leading-tight sm:text-2xl">{localizedBook(book,first ?? lang).title}</DialogTitle>
               <DialogDescription className="text-sm">
                 {t.previewOnly.replace('{count}', String(count)).replace('{total}', String(total))}
                 {' · '}
@@ -51,7 +57,7 @@ export default function FlipBookDialog() {
               </DialogDescription>
             </DialogHeader>
             <div className="mt-2">
-              <FlipBook key={`${book.id}-${lang}`} book={book} size="dialog" />
+              <FlipBook key={`${book.id}-${lang}`} book={book} initialLanguage={first} size="dialog" />
             </div>
           </>
         ) : null}
