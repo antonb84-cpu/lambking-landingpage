@@ -1640,7 +1640,7 @@
       "series": "LambKing Bilderbücher · Band 2",
       "category": "geschichten",
       "age": "",
-      "detail": "Farbiges Bilderbuch · E-Book",
+      "detail": "Farbiges Bilderbuch · Taschenbuch und E-Book",
       "description": "Simon und die anderen Fischer haben die ganze Nacht gearbeitet. Ihre Netze sind leer. Da steigt Jesus zu Simon ins Boot und bittet ihn, noch einmal hinauszufahren. Was Simon an diesem Morgen erlebt, verändert sein Leben.",
       "highlights": [
         "Nach Lukas 5,1–11",
@@ -1652,14 +1652,14 @@
         "images/simons-boot-de-vorschau-04.jpg",
         "images/simons-boot-de-vorschau-05.jpg"
       ],
-      "amazon": "",
+      "amazon": "https://www.amazon.de/dp/B0HVXCQKSF",
       "releaseDate": "2026-12-05",
       "cover": "images/cover-simons-boot-de.jpg",
       "coverFront": "images/front/cover-simons-boot-de.webp",
       "editions": [
         {
           "language": "de",
-          "amazon": "",
+          "amazon": "https://www.amazon.de/dp/B0HVXCQKSF",
           "cover": "images/cover-simons-boot-de.jpg",
           "coverFront": "images/front/cover-simons-boot-de.webp",
           "samples": [

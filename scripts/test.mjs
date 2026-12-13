@@ -221,7 +221,7 @@ test('Buchgalerie und kurze Inhaltsangaben sind pro Buch gepflegt', () => {
     // „Eine Nacht voller Freude“ (27.11.2026): ebenso, bis es ein Foto vom gedruckten Buch gibt
     const digitalOnly = !book.amazon && !!ebookCatalog[book.id]
     const englishSeasonalWithoutPhoto = ['christmas-story-coloring-en', 'easter-jesus-is-alive-coloring-en'].includes(book.id)
-    if (book.id !== 'bibelgeschichten-zum-ausmalen-2' && book.id !== 'nacht-voller-freude' && !book.id.startsWith('buntstift-') && !book.comingSoon && !digitalOnly && !englishSeasonalWithoutPhoto) assert(book.lifestyleImages?.length, `${book.id}: Buchfoto fehlt`)
+    if (book.id !== 'bibelgeschichten-zum-ausmalen-2' && book.id !== 'nacht-voller-freude' && book.id !== 'simons-boot' && !book.id.startsWith('buntstift-') && !book.comingSoon && !digitalOnly && !englishSeasonalWithoutPhoto) assert(book.lifestyleImages?.length, `${book.id}: Buchfoto fehlt`)
     for (const image of book.lifestyleImages) {
       const path = join(ROOT, 'public', image)
       assert(existsSync(path), `${book.id}: Buchfoto fehlt (${image})`)
