@@ -25,8 +25,8 @@ export function priceFor(url: string, lang: Lang) {
   return price.eur.toLocaleString(lang === 'de' ? 'de-DE' : 'en-IE', { style: 'currency', currency: 'EUR' })
 }
 
-const christmas = ['nacht-voller-freude', 'buntstift-08', 'christmas-story-coloring-en']
-const easter = ['buntstift-10', 'easter-jesus-is-alive-coloring-en']
+const christmas = ['nacht-voller-freude', 'buntstift-08', 'bibelgeschichten-zum-ausmalen-3', 'christmas-story-coloring-en']
+const easter = ['buntstift-10', 'bibelgeschichten-zum-ausmalen-2', 'easter-jesus-is-alive-coloring-en']
 const jesus = [...christmas, ...easter, 'simons-boot', 'buntstift-09', 'zachaeus', 'the-man-in-the-tree']
 const topics = [
   { ids: christmas, tags: 'Advent Weihnachten Weihnachtsgeschichte Christmas Nativity Krippe Betlehem Bethlehem' },
@@ -47,8 +47,22 @@ function normalize(value: string) {
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 }
 
+export const seriesNames = {
+  pictures: { de: 'LambKing Bilderbücher', en: 'LambKing Picture Books' },
+  pencils: { de: 'Mit Buntstift durch die Bibel', en: 'Coloring Through the Bible' },
+  holidays: { de: 'Bibelgeschichten zum Ausmalen', en: 'Bible Stories to Color' },
+}
+
+export function seriesName(book: Book) {
+  return book.series?.split('·')[0].trim()
+}
+
 export function matchesBook(book: Book, lang: Lang, query: string) {
   const shown = localizedBook(book, lang)
+  // Ein Reihenlink bleibt auch nach dem Sprachwechsel eindeutig.
+  const search = normalize(query)
+  const series = Object.values(seriesNames).find(s => normalize(s.de) === search || normalize(s.en) === search)
+  if (series) return seriesName(shown) === series[lang]
   const types: Record<string,string> = {
     malbuecher: 'Malbuch Malbücher Ausmalbuch Ausmalbücher ausmalen coloring colouring',
     geschichten: 'Bilderbuch Bilderbücher Vorlesen Vorlesebuch Kinderbuch picture books read aloud',
@@ -62,5 +76,5 @@ export function matchesBook(book: Book, lang: Lang, query: string) {
     shown.amazon && !book.comingSoon ? 'Taschenbuch print paperback' : '',
   ]
   const haystack = normalize(words.join(' '))
-  return normalize(query).split(' ').every(word => haystack.includes(word))
+  return search.split(' ').every(word => haystack.includes(word))
 }

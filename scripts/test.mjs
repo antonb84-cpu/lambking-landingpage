@@ -177,13 +177,25 @@ test('Mehrsprachige Bücher besitzen ein eigenes, korrekt verknüpftes Cover je 
   }
 })
 
-test('Band 10 zeigt die neuen 80-Seiten-Ausgaben in Deutsch, Englisch und Spanisch', () => {
+test('Zu Weihnachten und Ostern steht jede lieferbare Ausgabe genau einmal im Katalog', () => {
+  const books = booksJson.books.filter(b => !b.hidden)
+  const editions = books.flatMap(b => b.editions)
+  for (const asin of ['B0HH6ND5MC','B0HH8W2RSD','B0HK8R5V3S','B0HL83X2Q8','B0HPMG85DB','B0HS2SF6Y1']) {
+    assert(editions.filter(e => e.amazon.endsWith(asin)).length === 1, asin + ': Ausgabe fehlt oder ist doppelt')
+  }
+  for (const asin of ['B0HK6WFQFR','B0HL878MGJ']) {
+    assert(!editions.some(e => e.amazon.endsWith(asin)), asin + ': unveröffentlichte Ausgabe sichtbar')
+  }
+})
+
+test('Band 10 bewahrt alle drei Sprachfassungen der 80-Seiten-Ausgabe', () => {
   const book = booksJson.books.find((item) => item.id === 'bibelgeschichten-zum-ausmalen-2')
   assert(book?.detail.includes('80 Seiten') && book.age === 'Ab 6 Jahren', 'Band 10 hat veralteten Umfang oder Altersangabe')
   assert(book.lifestyleImages.length === 0, 'Veraltetes Foto des früheren Band-10-Covers wird noch gezeigt')
   assert(book.highlights.some((item) => item.includes('35 große Ausmalbilder')), '35 Motive fehlen in den Buchinformationen')
-  assert(book.editions.map((item) => item.language).join(',') === 'de,en,es', 'Band 10 hat nicht alle drei Sprachausgaben')
-  for (const edition of book.editions) {
+  const versions = [...book.editions, ...book.archivedEditions]
+  assert(versions.map((item) => item.language).join(',') === 'de,en,es', 'Band 10 hat nicht alle drei Sprachausgaben')
+  for (const edition of versions) {
     assert(edition.coverSpread && edition.cover?.includes(`band10-${edition.language}-spread`), `${edition.language}: neues Druckbogen-Cover fehlt`)
     assert(edition.samples?.length === 5, `${edition.language}: echte Vorschauseiten fehlen`)
     assert(edition.samples.every((sample) => existsSync(join(ROOT, 'public', sample))), `${edition.language}: Vorschauseite nicht gefunden`)
@@ -250,8 +262,9 @@ test('David und Weihnachten verwenden sprachrichtige Cover und PDF-Vorschauseite
   ]) {
     const book = booksJson.books.find((item) => item.id === id)
     assert(book, `${id}: Buch fehlt`)
-    assert(languages.every((language) => book.editions.some((edition) => edition.language === language)), `${id}: Sprach-Ausgabe fehlt`)
-    for (const edition of book.editions) {
+    const versions = [...book.editions, ...(book.archivedEditions ?? [])]
+    assert(languages.every((language) => versions.some((edition) => edition.language === language)), `${id}: Sprach-Ausgabe fehlt`)
+    for (const edition of versions) {
       assert(edition.cover && existsSync(join(ROOT, 'public', edition.cover)), `${id}/${edition.language}: Cover fehlt`)
       assert(edition.samples?.length === 6, `${id}/${edition.language}: es müssen sechs Vorschauseiten vorhanden sein`)
       for (const path of edition.samples) {

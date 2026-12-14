@@ -2,7 +2,7 @@ import { ExternalLink } from 'lucide-react'
 import { isNew, type Book } from '@/data/books'
 import { bookPath } from '@/data/bookLink'
 import { localizedBook, typeLabelOf } from '@/data/bookView'
-import { digitalEditions, priceFor } from '@/data/catalog'
+import { digitalEditions, priceFor, seriesName } from '@/data/catalog'
 import { useLang } from '@/data/lang'
 import { shopTexts } from '@/data/shop'
 import { textsFor } from '@/data/texts'
@@ -10,7 +10,7 @@ import { splitTitle, volumeLabel } from '@/data/titles'
 import { trackAmazonClick, isMiddleClick } from '@/data/analytics'
 import AmazonRating from './AmazonRating'
 
-export default function ProductCard({book}: {book: Book}) {
+export default function ProductCard({book,inSeries = false}: {book: Book; inSeries?: boolean}) {
   const lang = useLang()
   const de = lang === 'de'
   const shown = localizedBook(book,lang)
@@ -29,7 +29,7 @@ export default function ProductCard({book}: {book: Book}) {
     <div className="catalog-cover">
       <img alt="" src={shown.cover} loading="lazy" decoding="async" />
     </div>
-    <p className="store-kicker">{[type,volumeLabel(shown)].filter(Boolean).join(' · ')}</p>
+    <p className="store-kicker">{[inSeries && volumeLabel(shown) ? '' : book.category === 'malbuecher' ? seriesName(shown) || type : type,volumeLabel(shown)].filter(Boolean).join(' · ')}</p>
     <h3><a href={href}>{main}</a></h3>
     {sub && <p className="text-sm text-slate-600">{sub}</p>}
     <p className="text-[13px] text-slate-600">{[shown.age,shown.detail].filter(Boolean).join(' · ')}</p>

@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 import Header from '@/sections/Header'
 import Mascot from '@/sections/Mascot'
 import TryIt from '@/sections/TryIt'
 import FlipBookDialog from '@/components/FlipBookDialog'
 import Family from '@/sections/Family'
-import { Collections } from '@/sections/Hero'
 import Shop from '@/sections/Shop'
 import ProductPage from '@/sections/ProductPage'
 import AppSection from '@/sections/AppSection'
@@ -23,11 +23,34 @@ import { BOOKS, SITE } from '@/data/books'
 import { bookIdFromLocation, bookPath, isBookPath } from '@/data/bookLink'
 import CounterSelfTest from '@/components/CounterSelfTest'
 
+function MoreInfo({label, children}: {label: string; children: ReactNode}) {
+  return <details className="publisher-row" onToggle={event => {
+    if (!event.currentTarget.open) event.currentTarget.querySelectorAll('video').forEach(video => video.pause())
+  }}>
+    <summary>{label}<ChevronDown size={19} aria-hidden /></summary>
+    {children}
+  </details>
+}
+
 export default function App() {
-  const t = textsFor(useLang())
+  const lang = useLang()
+  const de = lang === 'de'
+  const t = textsFor(lang)
 
   useEffect(() => {
     trackPageView()
+    // Direkte Links öffnen auch den zugehörigen Informationsbereich.
+    const revealTarget = () => {
+      const target = document.getElementById(location.hash.slice(1))
+      const row = target?.closest('details.publisher-row')
+      if (row instanceof HTMLDetailsElement && target) {
+        row.open = true
+        requestAnimationFrame(() => target.scrollIntoView({behavior:'instant'}))
+      }
+    }
+    revealTarget()
+    window.addEventListener('hashchange', revealTarget)
+    return () => window.removeEventListener('hashchange', revealTarget)
   }, [])
 
   if (SITE.creatorPartnerEnabled && isCreatorPartnerPath()) {
@@ -65,15 +88,17 @@ export default function App() {
       <Header />
       <main id="inhalt">
         <Shop />
-        <Collections />
         {!SITE.hiddenSections.includes('app') && <AppSection />}
+        {!SITE.hiddenSections.includes('supportedWorks') && <SupportedWorks />}
         {!SITE.hiddenSections.includes('tryit') && <TryIt />}
         <Mascot />
-        <Family />
-        {!SITE.hiddenSections.includes('supportedWorks') && <SupportedWorks />}
-        {SITE.creatorPartnerEnabled ? <CreatorPartnerTeaser /> : null}
-        <Faq />
-        <Contact />
+        <div className="publisher-info store-width">
+          {!SITE.hiddenSections.includes('kids') && SITE.kidsVideos.length > 0 &&
+            <MoreInfo label={de ? 'Videos aus dem Familienalltag' : 'Family videos'}><Family /></MoreInfo>}
+          {SITE.creatorPartnerEnabled ? <CreatorPartnerTeaser /> : null}
+          <MoreInfo label={de ? 'Häufige Fragen' : 'Frequently asked questions'}><Faq /></MoreInfo>
+          {SITE.contactFormUrl && <MoreInfo label={de ? 'Kontakt aufnehmen' : 'Get in touch'}><Contact /></MoreInfo>}
+        </div>
       </main>
       <Footer />
       <FlipBookDialog />

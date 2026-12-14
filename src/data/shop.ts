@@ -12,6 +12,7 @@ export const OPEN_DONATE_EVENT = 'lambking:open-donate'
 export interface ShopFilter {
   category?: string
   query?: string
+  series?: string
 }
 
 /** Wurzel der Seite (auch auf Buchseiten, dort setzt index.html ein <base>). */
@@ -23,6 +24,7 @@ export const isHomePage = () => !isBookPath() && !isCreatorPartnerPath()
 export function shopHref(filter: ShopFilter = {}): string {
   const url = new URL(siteRoot())
   if (filter.category) url.searchParams.set('kat', filter.category)
+  if (filter.series) url.searchParams.set('reihe', filter.series)
   if (filter.query) url.searchParams.set('q', filter.query)
   url.hash = 'buecher'
   return url.href
@@ -47,7 +49,7 @@ export function lastShopFilter(): ShopFilter {
 
 export function initialShopFilter(): ShopFilter {
   const params = new URLSearchParams(window.location.search)
-  return { category: params.get('kat') ?? undefined, query: params.get('q') ?? undefined }
+  return { series: params.get('reihe') ?? undefined, category: params.get('kat') ?? undefined, query: params.get('q') ?? undefined }
 }
 
 /** Auf der Startseite: Filter setzen, ohne neu zu laden. */

@@ -15,13 +15,5 @@ export const retiredBookRedirects = {
   "david": {
     "slug": "david-und-goliath-mutig-mit-gott",
     "target": "buntstift-06"
-  },
-  "bibelgeschichten-zum-ausmalen-3": {
-    "slug": "die-weihnachtsgeschichte-jesus-ist-geboren",
-    "target": "buntstift-08"
-  },
-  "bibelgeschichten-zum-ausmalen-2": {
-    "slug": "ostern-jesus-lebt",
-    "target": "buntstift-10"
   }
 }

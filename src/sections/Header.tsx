@@ -65,10 +65,10 @@ export default function Header() {
   const de = lang === 'de'
   const mainLinks = [
     { label: t.nav.books, href: shopHref() },
-    { label: de ? 'Reihen' : 'Series', href: homeHref('#reihen') },
-    { label: de ? 'Themen' : 'Topics', href: homeHref('#themen') },
     ...(!SITE.hiddenSections.includes('app') ? [{ label: de ? 'Lamby App' : 'Lamby app', href: homeHref('#app') }] : []),
+    ...(!SITE.hiddenSections.includes('supportedWorks') ? [{ label: de ? 'Wen wir unterstützen' : 'Who we support', href: homeHref('#unterstuetzte-werke') }] : []),
     { label: de ? 'Verlag' : 'About us', href: homeHref('#ueber') },
+    ...(SITE.contactFormUrl ? [{ label: de ? 'Kontakt' : 'Contact', href: homeHref('#kontakt') }] : []),
   ]
   const moreLinks = [
     { label: t.nav.faq, href: homeHref('#faq') },
@@ -102,7 +102,7 @@ export default function Header() {
     <header className="store-header">
       <div className="store-width store-bar">
         <a href="./" className="wordmark" aria-label={t.a11y.brandHome}>
-          <img src="images/lambking-stories-logo-v2-256.webp?v=2" width="56" height="56" alt="" />
+          <img src="images/lambking-stories-logo-v2-256.webp?v=3" width="56" height="56" alt="" />
           <span>LambKing Stories</span>
         </a>
         <nav className="store-nav" aria-label={t.a11y.mainNavigation}>{nav}</nav>

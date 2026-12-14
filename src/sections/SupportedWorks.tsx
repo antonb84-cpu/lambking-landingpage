@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink, Landmark, Sprout } from 'lucide-react'
-import Reveal from '@/components/Reveal'
+import { ExternalLink, Landmark } from 'lucide-react'
 import RichText from '@/components/RichText'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useLang } from '@/data/lang'
@@ -23,14 +22,29 @@ type SiteWithSupportedOrganizations = {
   supportedOrganizations?: SupportedOrganization[]
 }
 
-// Beschreibung auf drei Zeilen gekürzt; „Mehr lesen" zeigt den ganzen Text (nur wenn er überhaupt länger ist)
-function DescriptionText({ text, more, less }: { text: string; more: string; less: string }) {
+// Kurze, vollständige Sätze bleiben auch auf kleinen Bildschirmen lesbar.
+const summaries: Record<string,{de:string; en:string}> = {
+  'betesda-lahr': {
+    de: 'Menschen, die aus der Abhängigkeit herausfinden möchten, bekommen hier ein Zuhause auf Zeit und seelsorgerische Begleitung.',
+    en: 'People recovering from addiction find a temporary home and pastoral care here.',
+  },
+  'vision-fuer-asien': {
+    de: 'Das Missionswerk bringt das Evangelium zu Menschen in Asien und hilft Waisenkindern und Familien in Not.',
+    en: 'The mission shares the Gospel in Asia and helps orphans and families in need.',
+  },
+  'vera-bike': {
+    de: 'Das Team bietet Menschen nach der Reha Arbeit, verteilt Essen an Bedürftige und erzählt von Jesus.',
+    en: 'The team offers work after rehabilitation, distributes food to people in need and shares the good news of Jesus.',
+  },
+}
+
+function DescriptionText({ text, summary, more, less }: { text: string; summary?: string; more: string; less: string }) {
   const [open, setOpen] = useState(false)
-  const long = text.length > 170
+  const long = !!summary && !!text
   return (
     <div className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-      <p className={long && !open ? 'line-clamp-3' : undefined}>
-        <RichText text={text} />
+      <p>
+        <RichText text={!open && summary ? summary : text} />
       </p>
       {long ? (
         <button
@@ -72,17 +86,14 @@ export default function SupportedWorks() {
   )
 
   return (
-    <section id="unterstuetzte-werke" className="scroll-mt-40 border-y-2 border-accent/30 bg-gradient-to-b from-accent/[0.14] via-accent/[0.07] to-accent/[0.03] py-16 lg:scroll-mt-32 lg:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal className="mx-auto max-w-3xl text-center">
-          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg shadow-accent/30">
-            <Sprout className="h-7 w-7" aria-hidden />
-          </span>
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-accent">{t.eyebrow}</p>
-          <h2 className="font-display text-balance text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{t.title}</h2>
-          <div className="mx-auto mt-5 h-1 w-20 rounded-full bg-accent" aria-hidden />
+    <section id="unterstuetzte-werke" className="mission" aria-labelledby="mission-heading">
+      <div className="store-width">
+        <div className="mission-intro">
+          <p className="store-kicker">{lang === 'de' ? 'Wen wir unterstützen' : 'Who we support'}</p>
+          <h2 id="mission-heading">{t.title}</h2>
+          <p>{lang === 'de' ? 'Mit unseren Büchern möchten wir Kindern die gute Nachricht von Jesus Christus erzählen.' : 'Through our books, we want children to hear the good news of Jesus Christ.'}</p>
           {t.firstBefore || t.firstStrong || t.firstAfter ? (
-            <p className="mt-5 text-lg font-semibold leading-relaxed text-foreground sm:text-xl">
+            <p className="mission-share">
               <Emphasis text={t.firstBefore} />
               {t.firstStrong ? <> {' '}<Emphasis text={t.firstStrong} /></> : null}
               {t.firstAfter ? <> {' '}<Emphasis text={t.firstAfter} /></> : null}
@@ -90,10 +101,10 @@ export default function SupportedWorks() {
           ) : null}
           {t.second ? <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg"><RichText text={t.second} /></p> : null}
           {t.third ? <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg"><RichText text={t.third} /></p> : null}
-        </Reveal>
+        </div>
 
         {organizations.length > 0 ? (
-          <div className="mt-6 grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mission-works">
             {organizations.map((organization, index) => {
               const description =
                 lang === 'en'
@@ -103,18 +114,17 @@ export default function SupportedWorks() {
                 ? organization.flyerEn || organization.flyerDe
                 : organization.flyerDe || organization.flyerEn
               return (
-                <Reveal key={organization.id || `${organization.name}-${index}`} delay={index * 100}>
-                  <article className="flex h-full flex-col rounded-2xl border-2 border-accent/35 bg-background p-5 text-center shadow-md shadow-accent/10 sm:p-6">
+                <article key={organization.id || index} className="mission-work">
                     <div
-                      className={`flex h-20 w-full items-center justify-center rounded-xl px-5 ${
+                      className={`mission-logo flex items-center justify-center rounded-xl ${
                         organization.logoBackground === 'dark' ? 'bg-primary' : 'bg-card'
                       }`}
                     >
                       {organization.logo ? (
                         <img
                           src={organization.logo}
-                          alt={`Logo ${organization.name}`}
-                          className="max-h-16 max-w-[12rem] object-contain"
+                          alt=""
+                          className="max-h-full max-w-full object-contain"
                           loading="lazy"
                         />
                       ) : (
@@ -125,8 +135,8 @@ export default function SupportedWorks() {
                       )}
                     </div>
                     <h3 className="mt-4 font-display text-xl font-semibold text-foreground">{organization.name}</h3>
-                    <DescriptionText text={description || ''} more={t.more} less={t.less} />
-                    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-border/70 pt-4 text-sm font-bold">
+                    <DescriptionText summary={summaries[organization.id ?? '']?.[lang]} text={description || ''} more={t.more} less={t.less} />
+                    <div className="mission-links flex flex-wrap items-center justify-center gap-x-5 text-sm font-bold">
                       {flyer ? (
                         <a
                           href={flyer}
@@ -148,12 +158,12 @@ export default function SupportedWorks() {
                         rel="noopener noreferrer"
                         className="inline-flex min-h-9 items-center gap-1.5 text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        {t.visit}
+                        <span className="sr-only">{organization.name} · </span>
+                        {lang === 'de' ? 'Zur Website' : 'Visit website'}
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                       </a>
                     </div>
-                  </article>
-                </Reveal>
+                </article>
               )
             })}
           </div>

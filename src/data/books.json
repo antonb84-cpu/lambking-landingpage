@@ -579,80 +579,47 @@
     ],
     "appScreens": [
       {
-        "src": "images/app/00-willkommen.jpg",
+        "src": "images/app/de-jesus.webp",
         "de": {
-          "title": "Willkommen",
-          "text": "Kindergeschichten, die Glauben stärken und Gottes gute Botschaft lebendig machen."
+          "title": "Jesus stillt den Sturm",
+          "text": "Hört, wie der Wind auf Jesu Wort hin verstummt. Danach warten ein Spiel und Fragen zur Geschichte."
         },
         "en": {
-          "title": "Welcome",
-          "text": "Children’s stories that strengthen faith and bring God’s good news to life."
+          "title": "Jesus calms the storm",
+          "text": "Listen to the story, play a game and answer questions about Jesus calming the storm."
         }
       },
       {
-        "src": "images/app/01-start.jpg",
+        "src": "images/app/de-noah.webp",
         "de": {
-          "title": "Entdecken & weiterlesen",
-          "text": "Neue Geschichten und dein Lesefortschritt auf einen Blick."
+          "title": "Noahs Abenteuer",
+          "text": "Folgt Noah auf der Karte von Etappe zu Etappe und sammelt Sterne."
         },
         "en": {
-          "title": "Discover & keep reading",
-          "text": "New stories and your reading progress at a glance."
+          "title": "Noah’s adventure",
+          "text": "Follow Noah across the map and collect stars along the way."
         }
       },
       {
-        "src": "images/app/02-lesen.jpg",
+        "src": "images/app/de-bingo.webp",
         "de": {
-          "title": "Lesen & Hören",
-          "text": "Stories, gedruckte Bücher und Malbücher – alles an einem Ort."
+          "title": "Bibel-Bingo",
+          "text": "Wer entdeckt die gesuchte Person zuerst auf seiner Karte?"
         },
         "en": {
-          "title": "Read & listen",
-          "text": "Stories, printed books and coloring books – all in one place."
+          "title": "Bible Bingo",
+          "text": "Who can find the person on their card first?"
         }
       },
       {
-        "src": "images/app/03-abenteuer.jpg",
-        "de": {
-          "title": "Abenteuer",
-          "text": "Rätsel und Spiele durch die Bibel – sammle Sterne auf jeder Etappe."
-        },
-        "en": {
-          "title": "Adventures",
-          "text": "Puzzles and games through the Bible – collect stars on every stage."
-        }
-      },
-      {
-        "src": "images/app/04-malbuecher.jpg",
-        "de": {
-          "title": "Malbücher",
-          "text": "Blättere in den Malbüchern und male dort weiter, wo du aufgehört hast."
-        },
-        "en": {
-          "title": "Coloring books",
-          "text": "Browse the coloring books and keep coloring where you left off."
-        }
-      },
-      {
-        "src": "images/app/05-malen.jpg",
+        "src": "images/app/de-malen.webp",
         "de": {
           "title": "Ausmalen",
-          "text": "Ausmalbilder laden und direkt in der App bunt machen."
+          "text": "Wählt eure Farben und malt die Schöpfung aus."
         },
         "en": {
           "title": "Coloring",
-          "text": "Load coloring pages and color them right in the app."
-        }
-      },
-      {
-        "src": "images/app/06-mein-bereich.jpg",
-        "de": {
-          "title": "Mein Bereich",
-          "text": "Auszeichnungen, Spielzimmer und Ausmalbilder – alles bleibt nur auf deinem Gerät."
-        },
-        "en": {
-          "title": "My area",
-          "text": "Awards, play room and coloring pages – everything stays on your device only."
+          "text": "Choose your colors and bring the creation story to life."
         }
       }
     ],
@@ -1338,7 +1305,6 @@
     },
     {
       "id": "bibelgeschichten-zum-ausmalen-3",
-      "hidden": true,
       "samples": [
         "images/christmas-de-preview-1.jpg",
         "images/christmas-de-preview-2.jpg",
@@ -1381,7 +1347,10 @@
             "images/christmas-de-preview-6.jpg"
           ],
           "coverFront": "images/front/cover-band09-de.webp"
-        },
+        }
+      ],
+      "coverFront": "images/front/cover-band09-de.webp",
+      "archivedEditions": [
         {
           "language": "en",
           "amazon": "https://www.amazon.com/dp/B0HK8R5V3S",
@@ -1432,13 +1401,10 @@
           ],
           "coverFront": "images/front/cover-band09-es.webp"
         }
-      ],
-      "coverFront": "images/front/cover-band09-de.webp",
-      "ageGroup": "9-12"
+      ]
     },
     {
       "id": "bibelgeschichten-zum-ausmalen-2",
-      "hidden": true,
       "samples": [
         "images/band10-de-preview-3.jpg",
         "images/band10-de-preview-35.jpg",
@@ -1478,7 +1444,10 @@
             "images/band10-de-preview-79.jpg"
           ],
           "coverFront": "images/front/cover-band10-de.webp"
-        },
+        }
+      ],
+      "coverFront": "images/front/cover-band10-de.webp",
+      "archivedEditions": [
         {
           "language": "en",
           "amazon": "https://www.amazon.de/dp/B0HL83X2Q8",
@@ -1529,11 +1498,7 @@
           ],
           "coverFront": "images/front/cover-band10-es.webp"
         }
-      ],
-      "amazonRating": 5,
-      "amazonRatingCount": 1,
-      "coverFront": "images/front/cover-band10-de.webp",
-      "ageGroup": "9-12"
+      ]
     },
     {
       "id": "christmas-story-coloring-en",
@@ -1750,7 +1715,7 @@
     {
       "id": "zachaeus",
       "title": "Der Mann im Baum – Zachäus begegnet Jesus",
-      "series": "Bilderbuch",
+      "series": "LambKing Bilderbücher",
       "category": "geschichten",
       "age": "6–12 Jahre",
       "detail": "29 Seiten · auch als eBook",
@@ -1802,7 +1767,7 @@
       ],
       "lang": "en",
       "title": "The Man in the Tree: Zacchaeus Meets Jesus",
-      "series": "Bible Story",
+      "series": "LambKing Picture Books",
       "category": "geschichten",
       "age": "6–12 years",
       "detail": "Kindle eBook",
@@ -1825,16 +1790,16 @@
   "categories": [
     {
       "id": "geschichten",
-      "labelDe": "Bilderbuch",
-      "labelEn": "Picture Book",
+      "labelDe": "Bilderbücher",
+      "labelEn": "Picture Books",
       "typeDe": "Kinderbuch",
       "typeEn": "Children's Book",
       "color": "#2E7D4F"
     },
     {
       "id": "malbuecher",
-      "labelDe": "Lesen & Ausmalen",
-      "labelEn": "Read & Color",
+      "labelDe": "Malbücher",
+      "labelEn": "Coloring Books",
       "typeDe": "Malbuch",
       "typeEn": "Coloring Book",
       "color": "#1B3A5C"
@@ -1849,8 +1814,8 @@
     },
     {
       "id": "geschichtsbuecher",
-      "labelDe": "Geschichtsbuch",
-      "labelEn": "History Book",
+      "labelDe": "Geschichtsbücher",
+      "labelEn": "History Books",
       "typeDe": "Sachbuch",
       "typeEn": "Non-fiction Book",
       "color": "#8A5A14"

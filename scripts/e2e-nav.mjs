@@ -14,7 +14,7 @@ const DIST = join(ROOT, 'dist')
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
-  '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml',
+  '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml', '.svg': 'image/svg+xml',
 }
 
 // Chrome finden (Windows & Linux/GitHub Actions)
@@ -135,14 +135,14 @@ try {
     const after = await targetCount()
     const scrollY = await evalJs(`Math.round(window.scrollY)`)
     const cards = await evalJs(`document.querySelectorAll('#buecher article').length`)
-    const ok = res === 'ok' && after === before && scrollY > 50 && cards > 10
+    const ok = res === 'ok' && after === before && scrollY < 120 && cards > 10 && await evalJs("!!document.querySelector('.catalog-back') && !document.querySelector('.store-hero')")
     console.log(`${ok ? '✓' : '✗'} Alle Bücher → Bücherbereich (Tabs ${before}→${after}, ScrollY ${scrollY}, Karten ${cards})`)
     if (!ok) fehler++
   }
 
   const tests = [
-    ['Reihen', '#reihen'],
-    ['Themen', '#themen'],
+    ['Wen wir unterstützen', '#unterstuetzte-werke'],
+    ['Kontakt', '#kontakt'],
     ['Lamby App', '#app'],
     ['Verlag', '#ueber'],
     ['FAQ', '#faq'],
@@ -317,6 +317,8 @@ try {
   // Buchtitel ist ein echter Link auf die Buchseite (für Suchmaschinen) und führt dorthin, ohne neuen Tab
   {
     const before = await targetCount()
+    await evalJs(`document.querySelector('.category-entry h3 a')?.click()`)
+    await waitForPageState(`document.querySelectorAll('#buecher .catalog-card').length === 3`)
     const href = await evalJs(`document.querySelector('#buecher h3 a')?.getAttribute('href') || ''`)
     await evalJs(`document.querySelector('#buecher h3 a')?.click()`)
     const opened = await waitForPageState(`location.pathname.indexOf('/buch/') !== -1 && !!document.querySelector('main h1')`, 8000)
@@ -436,10 +438,69 @@ try {
       }
     }
     const base = 'http://127.0.0.1:'+HTTP_PORT+'/'
-    await send('Page.navigate',{url:base+'?lang=de'})
-    await waitForPageState("document.querySelectorAll('.shelf-book').length === 3 && [...document.querySelectorAll('.seasonal-books img')].every(i => i.naturalWidth)")
-    for (const w of [1366,640,390,320]) await layout('Start',w)
-    for (const [q,n] of [['Weihnachten',2],['Advent',2],['Ostern',1],['Malbuch',10],['Zachaeus',2],['Zachäus',2]]) {
+    await send('Page.navigate',{url:base+'?lang=de&thema=weihnachten'})
+    await waitForPageState("document.querySelectorAll('.category-entry').length === 2 && [...document.querySelectorAll('.seasonal-books img')].every(i => i.naturalWidth)")
+    for (const w of [1366,1024,961,768,640,390,320]) await layout('Start',w)
+    verify(await evalJs("document.querySelectorAll('.category-series a').length === 3 && new Set([...document.querySelectorAll('.seasonal-books img, .reading-pick img')].map(img => img.src)).size === 6 && document.querySelectorAll('.reading-pick[href^=buch] h3').length === 4"), 'Drei Reihen und sechs unterschiedliche Bücher mit Direktlink')
+    verify(await evalJs("document.querySelectorAll('.mission-work h3').length === 3 && !document.querySelector('.mission').closest('details') && document.querySelector('.mission-share').textContent.includes('10 %')"),'Drei Projekte und Anteil der Einnahmen sofort sichtbar')
+    if (process.env.LK_VISUAL_DIR) {
+      const { writeFileSync } = await import('node:fs')
+      for (const width of [1366,390]) {
+        await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 500 })
+        // Ganze Seite für die lokale Freigabe. Beim Scrollen werden Bildinhalte nachgeladen.
+        await evalJs(`(async () => {
+          const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+          for (let y=0; y<document.documentElement.scrollHeight; y+=Math.floor(innerHeight*0.7)) {
+            scrollTo({top:y,behavior:'instant'})
+            await frame()
+          }
+          scrollTo({top:0,behavior:'instant'})
+          await document.fonts.ready
+          await Promise.all([...document.images].filter(img => !img.closest("details:not([open])")).map(img => img.decode()))
+          await frame()
+          return true
+        })()`)
+        verify(await waitForPageState("Array.from(document.querySelectorAll('.reveal')).every(el => el.closest('details:not([open])') || getComputedStyle(el).opacity === '1') && Array.from(document.images).every(img => img.closest('details:not([open])') || img.naturalWidth > 0)"), 'Ganze Startseite bei '+width+' px geladen')
+        verify(await evalJs("document.querySelector('#app').getBoundingClientRect().bottom <= document.querySelector('#unterstuetzte-werke').getBoundingClientRect().top + 1 && document.querySelector('.category-overview').getBoundingClientRect().bottom <= document.querySelector('#app').getBoundingClientRect().top + 1"), 'Reihenfolge Bücher, Lamby, unterstützte Projekte bei '+width+' px')
+        verify(await evalJs("['.wordmark img','footer img'].every(sel=>document.querySelector(sel)?.naturalWidth===256 && document.querySelector(sel).src.includes('logo-v2-256.webp?v=3'))"), 'Aktuelles Logo oben und unten bei '+width+' px')
+        const height = await evalJs('document.documentElement.scrollHeight')
+        for (const [part,h] of [['Gesamt',height],['Startseite',await evalJs("Math.ceil(document.getElementById('unterstuetzte-werke').getBoundingClientRect().bottom)")],['Einstieg',await evalJs("Math.ceil(document.getElementById('app').getBoundingClientRect().bottom)")]]) {
+          const { data } = await send('Page.captureScreenshot',{format:'png',clip:{x:0,y:0,width,height:h,scale:1},captureBeyondViewport:true})
+          writeFileSync(join(process.env.LK_VISUAL_DIR,part+'-'+width+'.png'),Buffer.from(data,'base64'))
+        }
+        for (const [label,selector] of [['Buchreihen','#reihen'],['Buchauswahl','.category-overview'],['Projekte','#unterstuetzte-werke'],['Lamby','#app']]) {
+          await evalJs(`document.querySelector('${selector}').scrollIntoView({behavior:'instant'})`)
+          const rendered = await evalJs(`Promise.all(Array.from(document.querySelectorAll('${selector} img'), img => { img.loading='eager'; return img.decode() })).then(() => document.fonts.ready).then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))))`)
+          verify(rendered, label+' bei '+width+' px vollständig geladen')
+          const clip = JSON.parse(await evalJs(`JSON.stringify({x:0,y:Math.ceil(document.querySelector('${selector}').getBoundingClientRect().top + scrollY),width:innerWidth,height:Math.ceil(document.querySelector('${selector}').getBoundingClientRect().height),scale:1})`))
+          const { data } = await send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport:true })
+          writeFileSync(join(process.env.LK_VISUAL_DIR,label+'-'+width+'.png'),Buffer.from(data,'base64'))
+        }
+      }
+    }
+    for (const [url,asin] of [
+      ['?buch=bibelgeschichten-zum-ausmalen-3','B0HH6ND5MC'],
+      ['?buch=bibelgeschichten-zum-ausmalen-2','B0HH8W2RSD'],
+      ['buch/die-weihnachtsgeschichte-jesus-ist-geboren/','B0HH6ND5MC'],
+      ['buch/ostern-jesus-lebt/','B0HH8W2RSD'],
+    ]) {
+      await send('Page.navigate',{url:base+url})
+      verify(await waitForPageState(`!!document.querySelector('.product-copy .purchase[href$="${asin}"]') && !!document.querySelector('#blick-ins-buch')`), url+' → eigene Ausgabe mit Leseprobe')
+    }
+    for (const [theme,headline] of [['simon','Der Gast'],['lamby','Bibelabenteuer'],['weihnachten','Weihnachten']]) {
+      await send('Page.navigate',{url:base+'?lang=de&thema='+theme})
+      verify(await waitForPageState(`document.querySelector('.seasonal h1')?.textContent.includes('${headline}')`),'Themenlink '+theme)
+    }
+    verify(await evalJs("document.querySelectorAll('.feature-choice').length === 3"), 'Drei Adventsmotive')
+    for (const id of ['simon','lamby','weihnachten']) {
+      await evalJs("document.querySelector('.feature-controls [aria-label^=Nächstes]')?.click()")
+      verify(await waitForPageState("document.querySelector('#top').dataset.theme === '"+id+"' && document.querySelectorAll('.seasonal:not([inert])').length === 1 && document.querySelector('.feature-toggle').ariaLabel.includes('starten')"), 'Manueller Wechsel pausiert auf '+id)
+    }
+    await evalJs("document.querySelector('.app-thumbnail')?.click()")
+    verify(await waitForPageState("document.querySelector('.app-zoom img[src$=\"de-jesus.webp\"]')?.naturalWidth > 0"),'App-Galerie öffnet Jesus stillt den Sturm')
+    await evalJs("document.querySelector('.app-zoom button[aria-label=\"Nächstes Bild\"]')?.click()")
+    verify(await waitForPageState("document.querySelector('.app-zoom img[src$=\"de-noah.webp\"]')?.naturalWidth > 0"),'In der Galerie weiterblättern')
+    for (const [q,n] of [['Weihnachten',3],['Advent',3],['Ostern',2],['Malbuch',12],['LambKing Bilderbücher',3],['Mit Buntstift durch die Bibel',10],['Bibelgeschichten zum Ausmalen',2],['Zachaeus',2],['Zachäus',2]]) {
       await send('Page.navigate',{url:base+'?lang=de&q='+encodeURIComponent(q)+'#buecher'})
       await waitForPageState("document.getElementById('shop-search')?.value === "+JSON.stringify(q)+" && !!document.querySelector('#buecher article')")
       const count = await evalJs("document.querySelectorAll('#buecher article').length")

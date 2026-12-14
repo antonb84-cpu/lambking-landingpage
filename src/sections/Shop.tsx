@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import ProductCard from '@/components/ProductCard'
-import Hero, {Highlights} from './Hero'
-import { matchesBook, digitalEditions } from '@/data/catalog'
+import Hero, { Collections } from './Hero'
+import { matchesBook, digitalEditions, seriesName, seriesNames } from '@/data/catalog'
 import { BOOKS, CATEGORIES, COMING_SOON, type Book } from '@/data/books'
 import { bookPath } from '@/data/bookLink'
 import { catLabelOf, localizedBook } from '@/data/bookView'
@@ -25,6 +25,22 @@ const chipClass = (active: boolean) =>
     active ? 'border-primary bg-primary text-primary-foreground' : 'border-[#d9cdb0] bg-white text-foreground/80 hover:border-primary/50 hover:text-foreground'
   }`
 
+// Neue Titel verlängern die Trefferliste erst auf Wunsch.
+function BookGrid({items,series}: {items: Book[];series: string}) {
+  const lang = useLang()
+  const [limit, setLimit] = useState(16)
+  return <>
+    <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+      {items.slice(0,limit).map(b => <li key={b.id}><ProductCard book={b} inSeries={!!series}/></li>)}
+    </ul>
+    {items.length > limit && <div className="mt-8 text-center">
+      <button type="button" className="store-btn outline-btn" onClick={() => setLimit(n => n + 16)}>
+        {lang === 'de' ? 'Weitere Bücher anzeigen' : 'Show more books'} ({items.length-limit})
+      </button>
+    </div>}
+  </>
+}
+
 // Bücherbereich als Shop: Filter nach Buchart und Alter, Sortierung, Suche (Feld in der Kopfzeile) und ein
 // gleichmäßiges Raster aus Produktkarten. Jede Karte führt auf die eigene Buchseite.
 export default function Shop() {
@@ -35,19 +51,21 @@ export default function Shop() {
   const [age, setAge] = useState<string>('all')
   const [sort, setSort] = useState<Sort>('recommended')
   const [query, setQuery] = useState<string>(() => initialShopFilter().query ?? '')
+  const [series, setSeries] = useState(() => initialShopFilter().series ?? '')
   // Alter und Sortierung stehen eingeklappt hinter einem kleinen Knopf (nur die Buchart bleibt groß sichtbar)
-  const [expanded, setExpanded] = useState(() => !!category && category !== 'all' || !!query || location.hash === '#buecher')
+  const [expanded, setExpanded] = useState(() => !!category && category !== 'all' || !!query || !!series || ['#buecher','#themen'].includes(location.hash))
   const [format, setFormat] = useState('all')
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(() => location.hash === '#themen')
 
   // Auswahl merken: „Zurück zu allen Büchern“ auf den Buchseiten führt dorthin zurück
-  useEffect(() => saveShopFilter({ category: category === 'all' ? undefined : category, query: query.trim() || undefined }), [category, query])
+  useEffect(() => saveShopFilter({ category: category === 'all' ? undefined : category, query: query.trim() || undefined, series: series || undefined }), [category, query, series])
 
   // Kopfzeile (Kategorien, Suche) meldet Filter über ein Ereignis
   useEffect(() => {
     const onFilter = (event: Event) => {
       const detail = (event as CustomEvent<ShopFilter>).detail
       setExpanded(true)
+      setSeries(detail.series ?? '')
       setFormat('all')
       setSort('recommended')
       if (detail.category !== undefined) {
@@ -63,6 +81,10 @@ export default function Shop() {
     }
     const onHash = () => {
       if (location.hash === '#buecher') setExpanded(true)
+      if (location.hash === '#themen') {
+        setExpanded(true)
+        setFiltersOpen(true)
+      }
     }
     window.addEventListener('hashchange', onHash)
     window.addEventListener(SHOP_FILTER_EVENT, onFilter)
@@ -93,22 +115,30 @@ export default function Shop() {
   const activeAge = ages.some((key) => key === age) ? age : 'all'
 
   const needle = query.trim().toLowerCase()
+  const currentSeries = Object.values(seriesNames).find(s => [s.de,s.en].includes(series))?.[lang]
+  const seriesOptions = [...new Set(inCategory.filter(b => !b.comingSoon)
+    .map(b => seriesName(localizedBook(b,lang))).filter((s): s is string => !!s))]
+  const selectedSeries = seriesOptions.includes(currentSeries || series) ? currentSeries || series : ''
+  const chooseCategory = (category:string) => applyShopFilter({category,query},false)
   useEffect(() => {
     if (!expanded) return
     const url = new URL(location.href)
     if (activeCategory !== 'all') url.searchParams.set('kat',activeCategory)
     else url.searchParams.delete('kat')
+    if (selectedSeries) url.searchParams.set('reihe',selectedSeries)
+    else url.searchParams.delete('reihe')
     if (needle) url.searchParams.set('q',query.trim())
     else url.searchParams.delete('q')
     url.hash = 'buecher'
     window.history.replaceState(window.history.state,'',url)
-  }, [activeCategory, query, needle, expanded])
+  }, [activeCategory, query, needle, expanded, selectedSeries])
 
   useEffect(() => {
     if (location.hash === '#buecher') document.getElementById('buecher')?.scrollIntoView({behavior:'instant'})
   }, [])
 
   const matching = inCategory
+    .filter(b => !selectedSeries || seriesName(localizedBook(b,lang)) === selectedSeries)
     .filter(b => matchesBook(b,lang,needle))
     .filter(b => format === 'all' || (!b.comingSoon && (format === 'print' ? !!localizedBook(b,lang).amazon : digitalEditions(b,lang).length > 0)))
   const sorted = matching.filter(b => activeAge === 'all' || ageBucketsOf(b).includes(activeAge))
@@ -121,18 +151,19 @@ export default function Shop() {
   if (sort === 'newest') sorted.sort((a, b) => (b.releaseDate ?? '').localeCompare(a.releaseDate ?? ''))
   if (sort === 'title') sorted.sort((a, b) => splitTitle(localizedBook(a, lang)).main.localeCompare(splitTitle(localizedBook(b, lang)).main, lang))
 
-  const filtered = format !== 'all' || sort !== 'recommended' || activeCategory !== 'all' || activeAge !== 'all' || !!needle
+  const filtered = !!selectedSeries || format !== 'all' || sort !== 'recommended' || activeCategory !== 'all' || activeAge !== 'all' || !!needle
   // Leeren läuft über das gemeinsame Ereignis, damit das Suchfeld in der Kopfzeile mitzieht
   const reset = () => applyShopFilter({ category: '', query: '' }, false)
 
   return (
     <>
-    {!needle && <Hero />}
+    {!expanded && <Hero />}
     <section id="buecher" className="store-catalog">
-      {!expanded ? <Highlights /> : <div className="store-width py-6 lg:py-9">
+      {!expanded ? <Collections /> : <div className="store-width py-6 lg:py-9">
+        <a className="catalog-back" href="./">{lang === 'de' ? '← Zur Startseite' : '← Back to home'}</a>
         <div className="shelf-heading">
-          {needle ? <h1 className="font-display text-2xl font-semibold">{lang === 'de' ? 'Suchergebnisse' : 'Search results'}</h1>
-            : <h2>{lang === 'de' ? 'Unsere Bücher' : 'Our books'}</h2>}
+          <h1>{needle ? (lang === 'de' ? 'Suchergebnisse' : 'Search results')
+            : categories.find(c => c.id === activeCategory)?.label || (lang === 'de' ? 'Alle Bücher' : 'All books')}</h1>
           <nav aria-label={s.editionLabel} className="catalog-langs flex flex-wrap items-center gap-2">
             <a lang="de" href="?lang=de#buecher" aria-current={lang === 'de' ? 'true' : undefined} className={chipClass(lang === 'de')}>Deutsche Bücher</a>
             <a lang="en" href="?lang=en#buecher" aria-current={lang === 'en' ? 'true' : undefined} className={chipClass(lang === 'en')}>English books</a>
@@ -141,14 +172,23 @@ export default function Shop() {
 
         <div className="catalog-filters">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label={s.categoryLabel}>
-            <button type="button" className={chipClass(activeCategory === 'all')} aria-pressed={activeCategory === 'all'} onClick={() => { setCategory('all'); setAge('all') }}>
+            <select className="category-picker" aria-label={s.categoryLabel} value={activeCategory} onChange={e => chooseCategory(e.target.value === 'all' ? '' : e.target.value)}>
+              <option value="all">{s.allBooks} ({books.length})</option>
+              {categories.map(c => <option value={c.id} key={c.id}>{c.label} ({c.count})</option>)}
+            </select>
+            <button type="button" className={chipClass(activeCategory === 'all')} aria-pressed={activeCategory === 'all'} onClick={() => chooseCategory('')}>
               {s.allBooks} <span className="text-xs font-semibold opacity-70">{books.length}</span>
             </button>
             {categories.map((c) => (
-              <button key={c.id} type="button" className={chipClass(activeCategory === c.id)} aria-pressed={activeCategory === c.id} onClick={() => { setCategory(c.id); setAge('all') }}>
+              <button key={c.id} type="button" className={chipClass(activeCategory === c.id)} aria-pressed={activeCategory === c.id} onClick={() => chooseCategory(c.id)}>
                 {c.label} <span className="text-xs font-semibold opacity-70">{c.count}</span>
               </button>
             ))}
+            {(seriesOptions.length > 1 || selectedSeries) && <select className="series-picker" aria-label={lang === 'de' ? 'Buchreihe' : 'Book series'}
+              value={selectedSeries} onChange={e => setSeries(e.target.value)}>
+              <option value="">{lang === 'de' ? 'Alle Buchreihen' : 'All series'}</option>
+              {seriesOptions.map(name => <option key={name} value={name}>{name}</option>)}
+            </select>}
           </div>
           <div className="mt-2 border-t border-[#eadfc2] pt-2">
             <button
@@ -169,6 +209,13 @@ export default function Shop() {
             </button>
             {filtersOpen ? (
               <div id="shop-filter-panel" className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pb-1">
+                <label id="themen" className="flex items-center gap-2 text-sm font-bold">
+                  {lang === 'de' ? 'Thema' : 'Topic'}
+                  <select value={query} className="border px-2 bg-white" onChange={e => applyShopFilter({query:e.target.value,category:''},false)}>
+                    <option value="">{lang === 'de' ? 'Alle Themen' : 'All topics'}</option>
+                    {(lang === 'de' ? ['Weihnachten','Ostern','Jesus','Vorlesen','Ausmalen'] : ['Christmas','Easter','Jesus','Read aloud','Coloring']).map(tag => <option key={tag}>{tag}</option>)}
+                  </select>
+                </label>
                 {ages.length > 1 ? (
                   <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={s.ageLabel}>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s.ageLabel}</span>
@@ -226,11 +273,7 @@ export default function Shop() {
           {title: lang === 'de' ? 'Bald erhältlich' : 'Coming soon', items: sorted.filter(b => b.comingSoon)},
         ].map(({title,items}) => items.length ? <div key={title}>
           {title && <h2 className="mt-8 font-display text-xl">{title}</h2>}
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {items.map((b) => (
-              <li key={b.id}><ProductCard book={b} /></li>
-            ))}
-          </ul>
+          <BookGrid key={[lang,activeCategory,selectedSeries,needle,activeAge,format,sort].join('|')} items={items} series={selectedSeries}/>
         </div> : null)}
         {needle && sorted.length > 0 && <p className="mt-6 text-sm"><a className="store-link" href="#kontakt">{lang === 'de' ? 'Für Gemeinden und Büchertische ab 10 Exemplaren anfragen' : 'Ask about group orders of 10 or more copies'}</a></p>}
         {lang === 'de' && COMING_SOON.length > 0 && !filtered ? (

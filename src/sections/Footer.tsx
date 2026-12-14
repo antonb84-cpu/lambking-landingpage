@@ -69,7 +69,10 @@ export default function Footer() {
 
   const goToContactForm = () => {
     setLegal(null)
-    window.setTimeout(() => document.getElementById('kontakt')?.scrollIntoView({ behavior: 'smooth' }), 200)
+    const target = document.getElementById('kontakt')
+    const row = target?.closest('details')
+    if (row) row.open = true
+    window.setTimeout(() => target?.scrollIntoView({ behavior: 'smooth' }), 200)
   }
 
   // Auch aus dem mobilen Menü heraus öffnen
@@ -97,7 +100,7 @@ export default function Footer() {
         <div className="flex flex-col items-center gap-8 md:flex-row md:justify-between">
           <div className="text-center md:text-left">
             <img
-              src="images/lambking-stories-logo-v2-256.webp?v=2"
+              src="images/lambking-stories-logo-v2-256.webp?v=3"
               alt="LambKing Stories"
               className="mx-auto h-28 w-28 rounded-2xl bg-background p-2 object-contain shadow-md md:mx-0"
             />
