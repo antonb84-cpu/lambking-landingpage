@@ -97,3 +97,21 @@ test('click targets of books, languages, donations and app stores are accepted; 
   assert.equal((await send('david:de')).status, 400)
   assert.equal(stored.length, 6)
 })
+
+test('popular books combine formats for 30 Berlin days, keep languages separate and omit counts',async () => {
+  const origin='https://lambking.store'
+  const request = new Request('https://counter.example/popular?lang=de',{headers:{Origin:origin}})
+  const env = {ALLOWED_ORIGINS:origin,DB:{prepare(){return {bind(start,end,suffix){
+    assert.equal(Date.parse(end)-Date.parse(start),29*86400000)
+    assert.equal(suffix,'%-de')
+    return {all:async()=>({results:[
+      {target_id:'simon-de',clicks:2},{target_id:'simon-kindle-de',clicks:2},
+      {target_id:'noah-de',clicks:3},{target_id:'david-de',clicks:1},
+      {target_id:'simon-en',clicks:9},{target_id:'link-appstore',clicks:10},
+    ]})}
+  }}}}}
+  const result=await worker.fetch(request,env)
+  assert.deepEqual(await result.json(),{ids:['simon','noah']})
+  assert.equal(result.headers.get('Access-Control-Allow-Origin'),origin)
+  assert.equal((await worker.fetch(new Request(request.url),env)).status,403)
+})

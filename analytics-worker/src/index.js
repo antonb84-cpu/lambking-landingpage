@@ -121,6 +121,30 @@ export default {
       if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405, corsHeaders(origin))
       return recordEvent(request, env, origin)
     }
+    // Public book IDs only. Never return counts or the private stats response.
+    if (url.pathname === '/popular') {
+      const origin = allowedOrigin(request,env)
+      if (!origin) return json({ok:false},403)
+      if (request.method !== 'GET') return json({ok:false},405)
+      const language = url.searchParams.get('lang')
+      if (!['de','en'].includes(language)) return json({ok:false},400)
+      const today = berlinDay()
+      const start = new Date(today+'T12:00:00Z')
+      start.setUTCDate(start.getUTCDate()-29)
+      const rows = await env.DB.prepare(
+        'SELECT target_id, SUM(count) AS clicks FROM daily_counts ' +
+        "WHERE event_type = 'amazon_click' AND day BETWEEN ? AND ? AND target_id LIKE ? GROUP BY target_id"
+      ).bind(start.toISOString().slice(0,10),today,'%-'+language).all()
+      const totals = new Map()
+      for (const {target_id,clicks} of rows.results || []) {
+        if (!TARGET_PATTERN.test(target_id) || !target_id.endsWith('-'+language) || target_id.startsWith('link-')) continue
+        const id = target_id.slice(0,-3).replace(/-kindle$/,'')
+        totals.set(id,(totals.get(id) || 0)+Number(clicks))
+      }
+      const ids = [...totals].filter(([,n])=>n>=2)
+        .sort(([a,x],[b,y])=>y-x || a.localeCompare(b)).slice(0,20).map(([id])=>id)
+      return json({ids},200,{'Access-Control-Allow-Origin':origin, Vary:'Origin','Cache-Control':'private, max-age=3600'})
+    }
     if (url.pathname === '/stats') {
       if (request.method !== 'GET') return json({ ok: false, error: 'Method not allowed' }, 405)
       if (!authorized(request, env)) return json({ ok: false, error: 'Unauthorized' }, 401)

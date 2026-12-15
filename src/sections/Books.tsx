@@ -1,3 +1,4 @@
+import { Paperback } from '@/components/Paperback'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -21,52 +22,7 @@ import { booksCopyForEdition, catDefOf, catLabelOf, highlightIcon, isColoringBoo
 
 
 export function BookCover({ book, variant }: { book: Book; variant: 'card' | 'dialog' }) {
-  const { src: coverSrc, spread: coverIsSpread } = coverFor(book)
-  const shared = variant === 'card'
-    ? 'max-h-full w-auto max-w-full rounded-[3px] shadow-[0_1px_2px_rgba(21,30,60,0.35),0_10px_14px_-6px_rgba(21,49,103,0.45),0_26px_30px_-14px_rgba(21,49,103,0.4)] transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:-rotate-1 group-hover:scale-[1.03] group-hover:shadow-[0_2px_3px_rgba(21,30,60,0.35),0_16px_20px_-6px_rgba(21,49,103,0.5),0_38px_40px_-14px_rgba(21,49,103,0.45)]'
-    : 'mx-auto h-full w-auto max-w-full rounded-[3px] shadow-2xl shadow-primary/25'
-  // Softcover: heller Falz am Buchrücken und leichter Glanz, keine harte Hardcover-Kante
-  const crease = (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute inset-y-0 left-0 w-[6%] rounded-l-[3px] bg-gradient-to-r from-black/25 via-white/20 to-transparent"
-    />
-  )
-
-  if (!coverIsSpread) {
-    // Buchseite: Das Bild behält sein eigenes Seitenverhältnis (auch quadratische Bilderbücher), Höhe wie die Galerie
-    if (variant === 'dialog') {
-      return (
-        <span className="relative mx-auto inline-flex max-w-full">
-          <img src={coverSrc} alt={book.title} className="block h-auto w-auto max-h-[var(--cover-h)] max-w-full rounded-[3px] shadow-2xl shadow-primary/25" />
-          {crease}
-        </span>
-      )
-    }
-    return (
-      <span className="relative inline-flex max-h-full max-w-full">
-        <img src={coverSrc} alt={book.title} loading="lazy" className={shared} />
-        {crease}
-      </span>
-    )
-  }
-
-  return (
-    <div
-      className={`${shared} relative aspect-[8.5/11] overflow-hidden h-full`}
-      role="img"
-      aria-label={book.title}
-    >
-      <img
-        src={coverSrc}
-        alt=""
-        aria-hidden
-        loading={variant === 'card' ? 'lazy' : undefined}
-        className="absolute right-0 top-0 h-full w-auto max-w-none"
-      />
-      {crease}
-    </div>
-  )
+  return <Paperback book={book} alt={book.title} lazy={variant === 'card'} />
 }
 
 export function BookMediaGallery({ book, onZoom, copy, page = false, onCoverClick, coverClickLabel }: { book: Book; onZoom: (src: string) => void; copy: BooksCopy; page?: boolean; onCoverClick?: () => void; coverClickLabel?: string }) {
@@ -96,7 +52,7 @@ export function BookMediaGallery({ book, onZoom, copy, page = false, onCoverClic
       >
         {current.kind === 'cover' && (onCoverClick
           ? (
-            <button type="button" onClick={onCoverClick} aria-label={coverClickLabel} title={coverClickLabel} className="flex h-full max-w-full cursor-pointer items-center justify-center focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60">
+            <button type="button" onClick={onCoverClick} aria-label={coverClickLabel} title={coverClickLabel} className="flex h-full w-full max-w-full cursor-pointer items-center justify-center focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60">
               <BookCover book={book} variant="dialog" />
             </button>
           )

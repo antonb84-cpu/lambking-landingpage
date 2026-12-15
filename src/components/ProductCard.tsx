@@ -1,3 +1,4 @@
+import { Paperback } from '@/components/Paperback'
 import { ExternalLink } from 'lucide-react'
 import { isNew, type Book } from '@/data/books'
 import { bookPath } from '@/data/bookLink'
@@ -27,7 +28,7 @@ export default function ProductCard({book,inSeries = false}: {book: Book; inSeri
   const type = book.category === 'geschichten' ? (de ? 'Bilderbuch' : 'Picture book') : typeLabelOf(book,lang)
   return <article className="catalog-card">
     <div className="catalog-cover">
-      <img alt="" src={shown.cover} loading="lazy" decoding="async" />
+      <Paperback book={shown} lazy />
     </div>
     <p className="store-kicker">{[inSeries && volumeLabel(shown) ? '' : book.category === 'malbuecher' ? seriesName(shown) || type : type,volumeLabel(shown)].filter(Boolean).join(' · ')}</p>
     <h3><a href={href}>{main}</a></h3>

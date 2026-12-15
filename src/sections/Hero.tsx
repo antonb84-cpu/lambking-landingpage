@@ -1,3 +1,4 @@
+import { Paperback } from '@/components/Paperback'
 import { useState, useRef, useEffect, type ReactNode, type CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, ArrowRight, BookOpen, PencilLine, BookMarked } from 'lucide-react'
 import { BOOKS, SITE, CATEGORIES } from '@/data/books'
@@ -5,8 +6,8 @@ import { bookPath } from '@/data/bookLink'
 import { localizedBook, catLabelOf } from '@/data/bookView'
 import { hasEdition, seriesName } from '@/data/catalog'
 import { useLang } from '@/data/lang'
-import { applyShopFilter, shopHref } from '@/data/shop'
-import { splitTitle } from '@/data/titles'
+import { shopHref } from '@/data/shop'
+import { BookShelf } from '@/components/BookShelf'
 import { textsFor } from '@/data/texts'
 
 // Saisonale Auswahl und direkte Einstiege für Links aus Kampagnen.
@@ -34,8 +35,8 @@ function features(lang: 'de' | 'en') {
         : ['Christmas', 'in Bethlehem', 'Why is the Savior of the world lying in a manger? Discover the story of Jesus’ birth with your children.'],
       content:<div className="seasonal-books">
         {pair.map((book,i) => <a key={book.id} href={bookPath(book)}>
-          <img src={book.cover} fetchPriority="high" alt={book.title}/>
-          <span>{labels[i]}</span>
+          <Paperback book={book} alt={book.title} priority/>
+          <span className="seasonal-label">{labels[i]}</span>
         </a>)}
       </div>,
       actions:pair.map((book,i) => <a key={book.id} className={i ? 'store-btn outline-btn' : 'store-btn'} href={bookPath(book)}>{labels[i]}</a>),
@@ -188,7 +189,9 @@ export function Collections() {
     const id = de ? pick.id : pick.englishId ?? pick.id
     const book = available.find(item => item.id === id)
     return book && !(advent && id === 'nacht-voller-freude') ? [{book, teaser: pick[lang]}] : []
-  }).slice(0,4)
+  })
+  const teasers = new Map(selection.map(({book,teaser})=>[book.id,teaser]))
+  const shelf = [...selection.map(item=>item.book), ...available.filter(b=>!teasers.has(b.id) && !(advent && ['nacht-voller-freude','buntstift-08','christmas-story-coloring-en'].includes(b.id)))]
   const categories = CATEGORIES.map(({id}) => {
     const books = available.filter(book => book.category === id)
     const series = [...new Set(books.map(seriesName).filter((name): name is string => !!name))]
@@ -196,29 +199,7 @@ export function Collections() {
   }).filter(c => c.count > 0)
 
   return <div className="store-width category-overview">
-    <div className="shelf-heading">
-      <h2>{de ? 'Bücher entdecken' : 'Explore our books'}</h2>
-      <a className="store-link" href={shopHref()} onClick={e => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return
-        e.preventDefault()
-        applyShopFilter({category:'',query:''})
-      }}>{de ? 'Alle Bücher' : 'All books'} <ArrowRight size={17} aria-hidden/></a>
-    </div>
-    <ul className="reading-list">
-      {selection.map(({book,teaser}) => {
-        const {main} = splitTitle(book)
-        const title = de ? main : main.split(': ')[0]
-        const type = book.category === 'geschichten' ? (de ? 'Bilderbuch' : 'Picture book') : (de ? 'Malbuch' : 'Coloring book')
-        return <li key={book.id}>
-          <a className="reading-pick" href={bookPath(book)}>
-            <div className="pick-cover"><img src={book.cover} alt="" decoding="async" /></div>
-            <span className="store-kicker">{type}</span>
-            <h3>{title}<ArrowRight aria-hidden size={17}/></h3>
-            <p>{teaser}</p>
-          </a>
-        </li>
-      })}
-    </ul>
+    <BookShelf key={lang} books={shelf} teasers={teasers} />
     <div id="reihen" className="category-grid">
       {categories.map(({id,series,count}) => {
         const label = catLabelOf(id,lang)

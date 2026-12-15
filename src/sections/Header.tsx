@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, Search, X } from 'lucide-react'
+import { ExternalLink, Menu, Search, X } from 'lucide-react'
 import { setLang, useLang, type Lang } from '@/data/lang'
 import { textsFor } from '@/data/texts'
 import { openLegal } from '@/data/openLegal'
@@ -99,6 +99,14 @@ export default function Header() {
     <a key={href} href={href} onClick={i === 0 ? e => browse(e) : () => setMenuOpen(false)}>{label}</a>
   ))
   return (
+    <>
+    <aside className="sponsor-notice" aria-label={de ? 'Werbung' : 'Advertisement'}>
+      <a href="https://www.reach-ministries.de/copy-of-reach-street" rel="sponsored noopener noreferrer" target="_blank">
+        <span className="sponsor-credit"><small>{de ? 'Werbung' : 'Ad'}</small> {de ? 'Unser Sponsor' : 'Our sponsor'} <strong>REACH Kids</strong></span>
+        <span className="sponsor-text">{de ? 'Beim Kinderfrühstück und im Bibelkreis in Trossingen lernen Kinder Jesus kennen.' : 'At kids’ breakfasts and Bible club in Trossingen, children get to know Jesus.'}</span>
+        <span className="sponsor-more">{de ? 'Mehr erfahren' : 'Learn more'} <ExternalLink size={14} aria-hidden /></span>
+      </a>
+    </aside>
     <header className="store-header">
       <div className="store-width store-bar">
         <a href="./" className="wordmark" aria-label={t.a11y.brandHome}>
@@ -128,5 +136,6 @@ export default function Header() {
           onClick={() => {setMenuOpen(false); openLegal(key)}}>{t.footer[key]}</button>)}
       </nav>}
     </header>
+    </>
   )
 }

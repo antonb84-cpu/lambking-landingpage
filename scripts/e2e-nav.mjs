@@ -441,7 +441,7 @@ try {
     await send('Page.navigate',{url:base+'?lang=de&thema=weihnachten'})
     await waitForPageState("document.querySelectorAll('.category-entry').length === 2 && [...document.querySelectorAll('.seasonal-books img')].every(i => i.naturalWidth)")
     for (const w of [1366,1024,961,768,640,390,320]) await layout('Start',w)
-    verify(await evalJs("document.querySelectorAll('.category-series a').length === 3 && new Set([...document.querySelectorAll('.seasonal-books img, .reading-pick img')].map(img => img.src)).size === 6 && document.querySelectorAll('.reading-pick[href^=buch] h3').length === 4"), 'Drei Reihen und sechs unterschiedliche Bücher mit Direktlink')
+    verify(await evalJs("document.querySelectorAll('.category-series a').length === 3 && new Set([...document.querySelectorAll('.seasonal-books img, .reading-pick img')].map(img => img.src)).size === document.querySelectorAll('.seasonal-books img, .reading-pick img').length && document.querySelectorAll('.reading-pick[href^=buch] h3').length >= 5"), 'Drei Reihen und blätterbare Buchauswahl ohne doppelte Cover')
     verify(await evalJs("document.querySelectorAll('.mission-work h3').length === 3 && !document.querySelector('.mission').closest('details') && document.querySelector('.mission-share').textContent.includes('10 %')"),'Drei Projekte und Anteil der Einnahmen sofort sichtbar')
     if (process.env.LK_VISUAL_DIR) {
       const { writeFileSync } = await import('node:fs')
@@ -456,7 +456,7 @@ try {
           }
           scrollTo({top:0,behavior:'instant'})
           await document.fonts.ready
-          await Promise.all([...document.images].filter(img => !img.closest("details:not([open])")).map(img => img.decode()))
+          await Promise.all([...document.images].filter(img => !img.closest("details:not([open])")).map(img => { img.loading='eager'; return img.decode() }))
           await frame()
           return true
         })()`)
@@ -509,6 +509,7 @@ try {
       if (q === 'Weihnachten') await layout('Suche',320)
     }
     await send('Page.navigate',{url:base+'buch/eine-nacht-voller-freude-jesus-wird-geboren/?lang=de'})
+    verify(await waitForPageState("document.querySelector('.paperback.print-copy img')?.getBoundingClientRect().width > 110 && document.querySelector('.paperback.print-copy img').naturalWidth > 0"), "Buchseite zeigt ein sichtbares Taschenbuch")
     const ready = await waitForPageState("!!document.querySelector('.product-copy .purchase[href*=\"B0HT4VWJ2V\"]') && !!document.querySelector('.rating-link[href*=\"B0HT4VWJ2V#customerReviews\"]')")
     verify(ready,'Deutsches Weihnachtsbuch mit passendem Bewertungslink')
     if (ready) {
